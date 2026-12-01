@@ -1,0 +1,138 @@
+.legacy-info {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 1200px;
+}
+
+.legacy-info-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.legacy-info-header h3 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.legacy-info-description {
+  margin: 6px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.legacy-info-count {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.legacy-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.legacy-info-card {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.legacy-info-card-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-background);
+}
+
+.legacy-info-card-header h4 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.legacy-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  padding: 8px 20px;
+}
+
+.legacy-info-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px 10px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.legacy-info-field-wide {
+  grid-column: 1 / -1;
+}
+
+.legacy-info-field:nth-last-child(-n + 2):not(.legacy-info-field-wide) {
+  border-bottom: none;
+}
+
+.legacy-info-label {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.legacy-info-value {
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.legacy-info-empty {
+  padding: 36px 20px;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+@media (max-width: 700px) {
+  .legacy-info-header {
+    align-items: flex-start;
+  }
+
+  .legacy-info-card-header {
+    padding: 14px 16px;
+  }
+
+  .legacy-info-grid {
+    grid-template-columns: 1fr;
+    padding: 6px 16px;
+  }
+
+  .legacy-info-field-wide {
+    grid-column: auto;
+  }
+
+  .legacy-info-field,
+  .legacy-info-field:nth-last-child(-n + 2):not(.legacy-info-field-wide) {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .legacy-info-field:last-child {
+    border-bottom: none;
+  }
+}

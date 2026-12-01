@@ -1,0 +1,67 @@
+
+.admin-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: calc(100vh - 68px);
+  background: var(--color-bg);
+}
+
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 28px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.admin-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+
+.admin-tab svg {
+  flex: 0 0 20px;
+}
+
+.admin-tab:hover {
+  background: var(--color-bg);
+  color: var(--color-primary);
+}
+
+.admin-tab.active {
+  border-color: #d8e6fa;
+  background: #eaf2ff;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.admin-content {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  background: var(--color-bg);
+}
+
+.admin-coming-soon {
+  padding: 28px;
+  color: var(--color-muted);
+}

@@ -1,0 +1,1 @@
+export { adminAuth } from "@frontier/firebase-auth";

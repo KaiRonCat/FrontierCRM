@@ -1,0 +1,46 @@
+# Node.js
+**/node_modules/
+
+# Build output
+**/dist/
+**/build/
+**/coverage/
+
+# Environment variables
+**/.env
+**/.env.*
+!**/.env.example
+
+# Credentials and private keys
+**/*serviceAccount*.json
+**/*firebase-adminsdk*.json
+**/*.pem
+**/*.key
+**/*credentials*.json
+
+# Logs and temporary files
+**/*.log
+**/.DS_Store
+**/Thumbs.db
+
+# Backups
+/backups/
+**/*.bak
+**/*.backup
+**/*.old
+**/*.sql
+**/*.dump
+**/*.zip
+**/*.7z
+**/*.tar
+**/*.gz
+
+# .NET build files
+**/bin/
+**/obj/
+
+# Backup files with suffix
+**/*.bak*
+
+# .NET configuration files (may contain secrets)
+**/appsettings*.json
