@@ -10,15 +10,22 @@ COPY frontend/ ./
 RUN npm run build
 
 
-# 管理APIのビルド
+# 管理APIのビルド (Firestore版)
 FROM node:22-bookworm-slim AS api-build
 
-WORKDIR /app/admin-api
+# 共通パッケージ (firebase-auth) のコピーとビルド
+WORKDIR /app/firebase-auth
+COPY firebase-auth/package*.json ./
+RUN npm ci
+COPY firebase-auth/ ./
+RUN npm run build --if-present
 
-COPY admin-api/package*.json ./
+# backend-firestore のセットアップ
+WORKDIR /app/backend-firestore
+COPY backend-firestore/package*.json ./
 RUN npm ci
 
-COPY admin-api/ ./
+COPY backend-firestore/ ./
 RUN npm run build
 RUN npm prune --omit=dev
 
@@ -31,16 +38,20 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3100
 
+# 共通パッケージ (firebase-auth)
+COPY --from=api-build /app/firebase-auth ./firebase-auth
+
 # 管理API
-COPY --from=api-build /app/admin-api/package*.json ./admin-api/
-COPY --from=api-build /app/admin-api/node_modules ./admin-api/node_modules
-COPY --from=api-build /app/admin-api/dist ./admin-api/dist
+COPY --from=api-build /app/backend-firestore/package*.json ./backend-firestore/
+COPY --from=api-build /app/backend-firestore/node_modules ./backend-firestore/node_modules
+COPY --from=api-build /app/backend-firestore/dist ./backend-firestore/dist
 
 # フロントエンド
 COPY --from=frontend-build /app/frontend/dist ./frontend/dist
 
-WORKDIR /app/admin-api
+WORKDIR /app/backend-firestore
 
 EXPOSE 3100
 
 CMD ["node", "dist/index.js"]
+

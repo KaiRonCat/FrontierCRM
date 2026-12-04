@@ -8,11 +8,33 @@ services:
     ports:
       - "9000:3100"
     env_file:
-      - admin-api/.env
+      - backend-firestore/.env
     environment:
       NODE_ENV: production
       PORT: 3100
       FIREBASE_SERVICE_ACCOUNT_PATH: /run/secrets/firebase-service-account.json
+    volumes:
+      - /home/owner/frontier-crm-auth-firebase-adminsdk-fbsvc-7973e342fb.json:/run/secrets/firebase-service-account.json:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - frontier-crm-network
+
+  frontier-crm-postgres:
+    build:
+      context: .
+      dockerfile: Dockerfile.postgres
+    container_name: frontier-crm-postgres
+    restart: unless-stopped
+    ports:
+      - "9001:3100"
+    env_file:
+      - backend-postgres/.env
+    environment:
+      NODE_ENV: production
+      PORT: 3100
+      FIREBASE_SERVICE_ACCOUNT_PATH: /run/secrets/firebase-service-account.json
+      TARGET_DB_HOST: host.docker.internal
     volumes:
       - /home/owner/frontier-crm-auth-firebase-adminsdk-fbsvc-7973e342fb.json:/run/secrets/firebase-service-account.json:ro
     extra_hosts:
