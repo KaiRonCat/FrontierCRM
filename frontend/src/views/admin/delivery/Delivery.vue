@@ -354,28 +354,15 @@ onMounted(load);
 
 <template>
   <section class="delivery-page">
-    <div class="delivery-header">
-      <h2>納品分類</h2>
-
-      <div class="delivery-header-actions">
-        <button
-          type="button"
-          class="delivery-reload"
-          :disabled="loading || saving || reordering"
-          @click="load"
-        >
-          再読み込み
-        </button>
-
-        <button
-          type="button"
-          class="delivery-add"
-          :disabled="loading || saving || reordering || !!editingId"
-          @click="addNew"
-        >
-          ＋ 新規追加
-        </button>
-      </div>
+    <div class="delivery-toolbar">
+      <button
+        type="button"
+        class="delivery-add"
+        :disabled="loading || saving || reordering || !!editingId"
+        @click="addNew"
+      >
+        ＋ 新規追加
+      </button>
     </div>
 
     <p v-if="errorMessage" class="delivery-error">

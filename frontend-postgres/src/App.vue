@@ -1,19 +1,16 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from "vue";
-import { auth, db } from "./firebase";
-import { signOut } from "firebase/auth";
-import {
-  addDoc,
-  collection,
-  serverTimestamp,
-} from "firebase/firestore";
+import { onAuthStateChanged, signOut, type User } from "firebase/auth";
+import { auth } from "./firebase";
 
 import LoginView from "./views/login/LoginView.vue";
 import Dashboard from "./views/dashboard/Dashboard.vue";
 import AdminPage from "./views/admin/AdminPage.vue";
 import CompanyPage from "./views/company/CompanyPage.vue";
+import CompanySearch from "./views/Search/CompanySearch.vue";
 import SideMenu from "./components/SideMenu.vue";
+import ReauthModal from "./components/ReauthModal.vue";
 import "./styles/app.css";
 
 interface LoginUser {
@@ -38,18 +35,40 @@ type AppPage =
   | "notices"
   | "shared";
 
+type CompanyTab =
+  | "basic"
+  | "contacts"
+  | "deliveries"
+  | "legacy"
+  | "visits";
+
+interface OpenCompanyPayload {
+  id: string;
+  name: string;
+}
+
 type DashboardMenuAction = {
   toggleDashboardWidget: (id: string) => void;
   addIframe: () => void;
 };
 
 const currentUser = ref<LoginUser | null>(null);
+
+const authUser = ref<User | null>(null);
+const authStateReady = ref(false);
+let unsubscribeAuthState: (() => void) | null = null;
+
 const settingsMenuOpen = ref(false);
 const dashboardMenuOpen = ref(false);
 const currentPage = ref<AppPage>("dashboard");
 
 const dashboardRef = ref<DashboardMenuAction | null>(null);
 const dashboardMenuAreaRef = ref<HTMLElement | null>(null);
+
+const reauthModalOpen = ref(false);
+
+const selectedCompanyId = ref("");
+const companyActiveTab = ref<CompanyTab>("basic");
 
 const pageTitles: Record<AppPage, string> = {
   dashboard: "Dashboard",
@@ -78,18 +97,54 @@ function handleDocumentClick(event: MouseEvent): void {
   }
 }
 
+function handleReauthenticationRequired(): void {
+  if (!currentUser.value || !auth.currentUser) {
+    return;
+  }
+
+  reauthModalOpen.value = true;
+}
+
+function handleReauthenticationSuccess(): void {
+  reauthModalOpen.value = false;
+}
+
 onMounted(() => {
   document.addEventListener("click", handleDocumentClick);
+
+  window.addEventListener(
+    "frontier:reauth-required",
+    handleReauthenticationRequired
+  );
+
+  unsubscribeAuthState = onAuthStateChanged(auth, (user) => {
+    authUser.value = user;
+    authStateReady.value = true;
+
+    if (!user) {
+      currentUser.value = null;
+      reauthModalOpen.value = false;
+    }
+  });
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener("click", handleDocumentClick);
+
+  window.removeEventListener(
+    "frontier:reauth-required",
+    handleReauthenticationRequired
+  );
+
+  unsubscribeAuthState?.();
 });
 
 function handleLoginSuccess(user: LoginUser): void {
   currentUser.value = user;
   currentPage.value = "dashboard";
   pageTitle.value = "Dashboard";
+  selectedCompanyId.value = "";
+  companyActiveTab.value = "basic";
 }
 
 function openMenuPage(page: string): void {
@@ -114,6 +169,17 @@ function openAdminPage(): void {
   dashboardMenuOpen.value = false;
 }
 
+function openCompany(payload: OpenCompanyPayload): void {
+  selectedCompanyId.value = String(payload.id);
+  companyActiveTab.value = "basic";
+
+  currentPage.value = "sales";
+  pageTitle.value = "営業管理";
+
+  settingsMenuOpen.value = false;
+  dashboardMenuOpen.value = false;
+}
+
 function toggleDashboardWidget(id: string): void {
   dashboardRef.value?.toggleDashboardWidget(id);
   dashboardMenuOpen.value = false;
@@ -131,23 +197,16 @@ async function handleLogout(): Promise<void> {
 
   settingsMenuOpen.value = false;
   dashboardMenuOpen.value = false;
+  reauthModalOpen.value = false;
 
   try {
-    try {
-      await addDoc(collection(db, "user_logout_history"), {
-        user_id: currentUser.value.userId,
-        user_name: currentUser.value.userName,
-        logout_at: serverTimestamp(),
-      });
-    } catch (historyError) {
-      console.error("ログアウト履歴保存エラー:", historyError);
-    }
-
     await signOut(auth);
 
     currentUser.value = null;
     currentPage.value = "dashboard";
     pageTitle.value = "Dashboard";
+    selectedCompanyId.value = "";
+    companyActiveTab.value = "basic";
   } catch (error) {
     console.error("ログアウトエラー:", error);
     window.alert("ログアウトできませんでした。");
@@ -156,12 +215,30 @@ async function handleLogout(): Promise<void> {
 </script>
 
 <template>
+  <div
+    v-if="!authStateReady"
+    class="app-auth-loading"
+  >
+    認証状態を確認しています...
+  </div>
+
   <LoginView
-    v-if="!currentUser"
+    v-if="authStateReady"
+    v-show="!authUser"
     @login-success="handleLoginSuccess"
   />
 
-  <div v-else class="app-container">
+  <div
+    v-if="authStateReady && authUser && !currentUser"
+    class="app-auth-loading"
+  >
+    ログイン情報を確認しています...
+  </div>
+
+  <div
+    v-if="currentUser"
+    class="app-container"
+  >
     <SideMenu
       :current-page="currentPage"
       @select="openMenuPage"
@@ -316,8 +393,15 @@ async function handleLogout(): Promise<void> {
           "
         />
 
+        <CompanySearch
+          v-else-if="currentPage === 'customers'"
+          @open-company="openCompany"
+        />
+
         <CompanyPage
           v-else-if="currentPage === 'sales'"
+          :initial-company-id="selectedCompanyId"
+          v-model:active-tab="companyActiveTab"
         />
 
         <main
@@ -330,4 +414,11 @@ async function handleLogout(): Promise<void> {
       </div>
     </div>
   </div>
+
+  <ReauthModal
+    v-if="currentUser"
+    v-model="reauthModalOpen"
+    :email="currentUser.email"
+    @success="handleReauthenticationSuccess"
+  />
 </template>

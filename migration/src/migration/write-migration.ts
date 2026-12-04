@@ -1,3 +1,4 @@
+
 import { createHash } from "node:crypto";
 import { FieldValue } from "firebase-admin/firestore";
 import { db } from "../firebase.js";
@@ -61,6 +62,77 @@ function clean(value: unknown): unknown {
   return value;
 }
 
+// Firestoreのソフトウェアマスターから名称とドキュメントIDの対応を取得
+async function loadSoftwareIdMap(): Promise<Map<string, string>> {
+  const snapshot = await db
+    .collection("software")
+    .orderBy("code", "asc")
+    .get();
+
+  const mapping = new Map<string, string>();
+
+  for (const doc of snapshot.docs) {
+    const name = String(doc.data().name_short ?? "").trim();
+    const key = name.toLowerCase();
+
+    if (name && !mapping.has(key)) {
+      mapping.set(key, doc.id);
+    }
+  }
+
+  return mapping;
+}
+
+// ソフトウェア名をFirestoreのドキュメントIDに変換
+function resolveSoftwareId(
+  sourceName: unknown,
+  mapping: Map<string, string>,
+  companyId: number,
+  fieldName: string
+): string | null {
+  if (sourceName == null || sourceName === "") {
+    return null;
+  }
+
+  const name = String(sourceName).trim();
+
+  if (!name) {
+    return null;
+  }
+
+  const id = mapping.get(name.toLowerCase());
+
+  if (!id) {
+    throw new Error(
+      `会社ID ${companyId}: ${fieldName}「${name}」に対応するソフトウェアマスターが見つかりません。`
+    );
+  }
+
+  return id;
+}
+
+// companiesのソフトウェアIDを事前確認
+function validateCompanySoftware(
+  companies: ConvertedCompany[],
+  softwareIds: Map<string, string>
+): void {
+  for (const company of companies) {
+    resolveSoftwareId(
+      company.data.software_id,
+      softwareIds,
+      company.mergedId,
+      "software_id"
+    );
+
+    resolveSoftwareId(
+      company.data.b_software_id,
+      softwareIds,
+      company.mergedId,
+      "b_software_id"
+    );
+  }
+}
+
 // コレクションの既存データを全件削除
 async function deleteCollection(
   collectionName: string
@@ -97,7 +169,8 @@ async function deleteCollection(
 
 // companiesを新規登録
 async function writeCompanies(
-  companies: ConvertedCompany[]
+  companies: ConvertedCompany[],
+  softwareIds: Map<string, string>
 ): Promise<CompanyIdMap> {
   const collection = db.collection("companies");
   const companyIds: CompanyIdMap = new Map();
@@ -116,8 +189,24 @@ async function writeCompanies(
     for (const company of part) {
       const ref = collection.doc();
 
+      const companyData = {
+        ...company.data,
+        software_id: resolveSoftwareId(
+          company.data.software_id,
+          softwareIds,
+          company.mergedId,
+          "software_id"
+        ),
+        b_software_id: resolveSoftwareId(
+          company.data.b_software_id,
+          softwareIds,
+          company.mergedId,
+          "b_software_id"
+        ),
+      };
+
       batch.create(ref, {
-        ...(clean(company.data) as Record<string, unknown>),
+        ...(clean(companyData) as Record<string, unknown>),
         party_id: company.mergedId,
         updated_at: FieldValue.serverTimestamp(),
       });
@@ -331,8 +420,8 @@ async function writeVisits(
       company_id: companyId,
       history_type: row.historyType,
       date: row.date,
+      title: row.title,
       category: row.category,
-      inquiry: "",
       content: row.content,
       user_id: row.userId,
       user_name: row.userName,
@@ -362,6 +451,17 @@ async function writeVisits(
 export async function writeMigrationData(
   data: MigrationData
 ): Promise<void> {
+  console.log("\n===== ソフトウェアマスター確認 =====");
+
+  const softwareIds = await loadSoftwareIdMap();
+
+  validateCompanySoftware(
+    data.companies,
+    softwareIds
+  );
+
+  console.log("ソフトウェアマスターの照合が完了しました。");
+
   console.log("\n===== 既存移行データ削除 =====");
 
   for (const collectionName of MIGRATION_COLLECTIONS) {
@@ -374,7 +474,10 @@ export async function writeMigrationData(
 
   console.log("\n===== companies 新規登録 =====");
 
-  const companyIds = await writeCompanies(data.companies);
+  const companyIds = await writeCompanies(
+    data.companies,
+    softwareIds
+  );
 
   console.log(`会社ID対応件数: ${companyIds.size}`);
 

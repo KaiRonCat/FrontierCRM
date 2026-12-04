@@ -1,3 +1,4 @@
+
 import type { RowDataPacket } from "mysql2";
 import type { SourceVisits } from "./load-source-visits.js";
 import type { CompanyMapping } from "./build-company-mapping.js";
@@ -12,6 +13,7 @@ export interface ConvertedVisit {
   mergedCompanyId: number;
   historyType: "sales" | "customer";
   date: NonNullable<ReturnType<typeof convertDate>>;
+  title: string;
   category: string;
   content: string;
   userId: string;
@@ -31,6 +33,10 @@ function getText(
   const value = row[column];
 
   return value == null ? "" : String(value).trim();
+}
+
+function normalizeInquiry(value: string): string {
+  return value === "請求無し" ? "" : value;
 }
 
 export function convertVisits(
@@ -91,9 +97,13 @@ export function convertVisits(
         mergedCompanyId,
         historyType: source,
         date,
-        category:
+        title:
           source === "customer"
             ? getText(row, "Bunrui")
+            : "",
+        category:
+          source === "customer"
+            ? normalizeInquiry(getText(row, "Seikyu"))
             : "",
         content: getText(row, "Naiyou"),
         userId: user?.id ?? "",

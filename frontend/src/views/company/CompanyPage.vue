@@ -1,3 +1,4 @@
+
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
 import {
@@ -22,6 +23,15 @@ type CompanyTab =
   | "deliveries"
   | "legacy"
   | "visits";
+
+const props = defineProps<{
+  initialCompanyId?: string;
+  activeTab?: CompanyTab;
+}>();
+
+const emit = defineEmits<{
+  (event: "update:activeTab", value: CompanyTab): void;
+}>();
 
 interface Company {
   id: string;
@@ -77,11 +87,11 @@ interface LegacyRecord {
 interface VisitRecord {
   id: string;
   date?: unknown;
+  title?: string;
   category?: string;
   history_type?: string;
   user_name?: string;
   content?: string;
-  inquiry?: string;
   updated_at?: unknown;
   deleted_at?: unknown;
 }
@@ -118,6 +128,32 @@ const tabs: {
   { id: "legacy", label: "旧システム情報" },
   { id: "visits", label: "訪問・作業履歴" },
 ];
+
+function isValidCompanyTab(value: unknown): value is CompanyTab {
+  return (
+    value === "basic" ||
+    value === "contacts" ||
+    value === "deliveries" ||
+    value === "legacy" ||
+    value === "visits"
+  );
+}
+
+// App.vueから復元された選択タブを反映
+watch(
+  () => props.activeTab,
+  (value) => {
+    if (isValidCompanyTab(value)) {
+      activeTab.value = value;
+    }
+  },
+  { immediate: true }
+);
+
+// 会社詳細画面でのタブ変更をApp.vueへ通知
+watch(activeTab, (value) => {
+  emit("update:activeTab", value);
+});
 
 function stringValue(value: unknown): string | undefined {
   return typeof value === "string" ? value : undefined;
@@ -193,7 +229,12 @@ async function loadCompanies(): Promise<void> {
     });
 
     if (companies.value.length > 0) {
-      selectedCompanyId.value = companies.value[0].id;
+      const requestedCompany = companies.value.find(
+        (company) => company.id === props.initialCompanyId
+      );
+
+      selectedCompanyId.value =
+        requestedCompany?.id ?? companies.value[0].id;
     }
   } catch (error) {
     console.error("会社一覧・ソフトウェアマスター取得エラー:", error);
@@ -320,11 +361,11 @@ async function loadCompanyDetails(
         return {
           id: item.id,
           date: data.date,
+          title: stringValue(data.title),
           category: stringValue(data.category),
           history_type: stringValue(data.history_type),
           user_name: stringValue(data.user_name),
           content: stringValue(data.content),
-          inquiry: stringValue(data.inquiry),
           updated_at: data.updated_at,
           deleted_at: data.deleted_at,
         };
@@ -354,34 +395,8 @@ onMounted(() => {
 
 <template>
   <section class="company-page">
-    <div class="company-selector">
-      <label for="company-select">会社選択</label>
-
-      <select
-        id="company-select"
-        v-model="selectedCompanyId"
-        :disabled="loadingCompanies || companies.length === 0"
-      >
-        <option value="" disabled>
-          会社を選択してください
-        </option>
-
-        <option
-          v-for="company in companies"
-          :key="company.id"
-          :value="company.id"
-        >
-          {{ company.data.name }}
-        </option>
-      </select>
-
-      <span class="company-count">
-        {{ companies.length }}社
-      </span>
-    </div>
-
     <p v-if="loadingCompanies" class="company-message">
-      会社一覧を読み込んでいます...
+      会社情報を読み込んでいます...
     </p>
 
     <p v-else-if="errorMessage" class="company-error">

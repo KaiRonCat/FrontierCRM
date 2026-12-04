@@ -1,9 +1,12 @@
+
 import "dotenv/config";
 
 import express from "express";
 import { requireAdmin } from "./admin-auth.js";
 import employeesRouter from "./employees.js";
 import companiesRouter from "./companies.js";
+import userDataRouter from "./user-data.js";
+import salesAreasRouter from "./sales-areas.js";
 
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -46,6 +49,12 @@ app.use("/employees", employeesRouter);
 
 // 会社情報API
 app.use("/companies", companiesRouter);
+
+// 社員別設定・ログイン／ログアウト履歴API
+app.use("/", userDataRouter);
+
+// 営業地区割API
+app.use("/sales-areas", salesAreasRouter);
 
 // フロントエンドの静的ファイル配信
 app.use(express.static(frontendDistPath));

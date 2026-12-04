@@ -21,6 +21,15 @@ type CompanyTab =
   | "legacy"
   | "visits";
 
+const props = defineProps<{
+  initialCompanyId?: string;
+  activeTab?: CompanyTab;
+}>();
+
+const emit = defineEmits<{
+  (event: "update:activeTab", value: CompanyTab): void;
+}>();
+
 interface Company {
   id: string;
   data: Record<string, unknown>;
@@ -75,11 +84,11 @@ interface LegacyRecord {
 interface VisitRecord {
   id: string;
   date?: unknown;
+  title?: string;
   category?: string;
   history_type?: string;
   user_name?: string;
   content?: string;
-  inquiry?: string;
   updated_at?: unknown;
   deleted_at?: unknown;
 }
@@ -161,6 +170,45 @@ const tabs: {
   { id: "visits", label: "訪問・作業履歴" },
 ];
 
+function isValidCompanyTab(value: unknown): value is CompanyTab {
+  return (
+    value === "basic" ||
+    value === "contacts" ||
+    value === "deliveries" ||
+    value === "legacy" ||
+    value === "visits"
+  );
+}
+
+// 親画面から指定されたタブを反映
+watch(
+  () => props.activeTab,
+  (value) => {
+    if (isValidCompanyTab(value)) {
+      activeTab.value = value;
+    }
+  },
+  { immediate: true }
+);
+
+// 詳細画面でのタブ変更を親画面へ通知
+watch(activeTab, (value) => {
+  emit("update:activeTab", value);
+});
+
+// 親画面から指定された会社を選択
+watch(
+  () => props.initialCompanyId,
+  (companyId) => {
+    if (
+      companyId &&
+      companies.value.some((company) => company.id === companyId)
+    ) {
+      selectedCompanyId.value = companyId;
+    }
+  }
+);
+
 function stringValue(value: unknown): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
@@ -238,7 +286,12 @@ async function loadCompanies(): Promise<void> {
     }));
 
     if (companies.value.length > 0) {
-      selectedCompanyId.value = companies.value[0].id;
+      const requestedCompany = companies.value.find(
+        (company) => company.id === props.initialCompanyId
+      );
+
+      selectedCompanyId.value =
+        requestedCompany?.id ?? companies.value[0].id;
     } else {
       selectedCompanyId.value = "";
     }
@@ -311,7 +364,6 @@ async function loadCompanyDetails(
       soft_text: stringValue(item.soft_text),
       internet: stringValue(item.internet),
       virus_soft: stringValue(item.virus_soft),
-      // PostgreSQLの実カラム名 hoshou を既存画面の houshou に合わせる
       houshou: stringValue(item.hoshou),
       webupdate: stringValue(item.webupdate),
     }));
@@ -320,11 +372,11 @@ async function loadCompanyDetails(
       .map((item) => ({
         id: String(item.id),
         date: item.date,
+        title: stringValue(item.title),
         category: stringValue(item.category),
         history_type: stringValue(item.history_type),
         user_name: stringValue(item.user_name),
         content: stringValue(item.content),
-        inquiry: stringValue(item.inquiry),
         updated_at: item.updated_at,
         deleted_at: item.deleted_at,
       }))

@@ -11,6 +11,7 @@ import {
   type DecodedIdToken,
 } from "firebase-admin/auth";
 
+import { getFirestore } from "firebase-admin/firestore";
 import { readFileSync } from "node:fs";
 
 // Firebase Admin SDKの初期化
@@ -40,6 +41,9 @@ if (!firebaseApp) {
 
 // Firebase Authentication
 export const adminAuth = getAuth(firebaseApp);
+
+// Cloud Firestore
+export const adminDb = getFirestore(firebaseApp);
 
 // Firebase IDトークンの検証
 export async function verifyFirebaseIdToken(

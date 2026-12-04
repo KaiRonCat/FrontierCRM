@@ -1,6 +1,5 @@
 
 import type { PoolClient } from "pg";
-import { db } from "../firebase.js";
 import { postgres } from "../postgres.js";
 import { prepareMigrationData } from "../migration/prepare-migration-data.js";
 
@@ -36,6 +35,11 @@ const COMPANY_COLUMNS = [
   "dealer",
   "delivery_date",
   "calendar_quantity",
+  "pref_code",
+  "chiku_name",
+  "city_id",
+  "sales_area_name",
+  "sales_area_id",
   "created_at",
   "updated_at",
   "deleted_at",
@@ -63,6 +67,8 @@ async function insertMany(
   columns: readonly string[],
   rows: unknown[][]
 ): Promise<void> {
+  let inserted = 0;
+
   for (let start = 0; start < rows.length; start += BATCH_SIZE) {
     const batch = rows.slice(start, start + BATCH_SIZE);
 
@@ -93,23 +99,33 @@ async function insertMany(
        VALUES ${placeholders.join(", ")}`,
       values
     );
+
+    inserted += batch.length;
+
+    console.log(
+      `${table}: ${inserted.toLocaleString()} / ${rows.length.toLocaleString()} 件`
+    );
   }
 }
 
+// customer.companies に不足しているカラムを追加する
+async function ensureCompanyColumns(
+  client: PoolClient
+): Promise<void> {
+  await client.query(`
+    ALTER TABLE customer.companies
+      ADD COLUMN IF NOT EXISTS pref_code char(2),
+      ADD COLUMN IF NOT EXISTS chiku_name text,
+      ADD COLUMN IF NOT EXISTS city_id bigint,
+      ADD COLUMN IF NOT EXISTS sales_area_name text,
+      ADD COLUMN IF NOT EXISTS sales_area_id bigint
+  `);
+}
+
+// PostgreSQLのソフトウェアマスターから直接IDを取得する
 async function loadSoftwareIdMap(
   client: PoolClient
 ): Promise<Map<string, number>> {
-  const firestoreSnapshot = await db.collection("software").get();
-  const firestoreNames = new Map<string, string>();
-
-  for (const doc of firestoreSnapshot.docs) {
-    const name = String(doc.data().name_short ?? "").trim();
-
-    if (name) {
-      firestoreNames.set(doc.id, name);
-    }
-  }
-
   const result = await client.query<{
     id: string;
     name_short: string;
@@ -117,26 +133,18 @@ async function loadSoftwareIdMap(
     SELECT id, name_short
     FROM master.software
     WHERE name_short IS NOT NULL
+      AND BTRIM(name_short) <> ''
     ORDER BY id
   `);
 
-  const postgresIds = new Map<string, number>();
-
-  for (const row of result.rows) {
-    const name = row.name_short.trim();
-
-    if (!postgresIds.has(name)) {
-      postgresIds.set(name, Number(row.id));
-    }
-  }
-
   const mapping = new Map<string, number>();
 
-  for (const [firestoreId, name] of firestoreNames) {
-    const postgresId = postgresIds.get(name);
+  for (const row of result.rows) {
+    const name = row.name_short.trim().toLowerCase();
 
-    if (postgresId !== undefined) {
-      mapping.set(firestoreId, postgresId);
+    // 同じ名称が複数ある場合は、IDが最小のものを採用する
+    if (!mapping.has(name)) {
+      mapping.set(name, Number(row.id));
     }
   }
 
@@ -201,20 +209,26 @@ async function loadEmployeeIdMap(
 }
 
 function resolveSoftwareId(
-  sourceId: unknown,
+  sourceName: unknown,
   mapping: Map<string, number>,
   companyId: number,
   fieldName: string
 ): number | null {
-  if (sourceId == null || sourceId === "") {
+  if (sourceName == null || sourceName === "") {
     return null;
   }
 
-  const id = mapping.get(String(sourceId));
+  const name = String(sourceName).trim();
+
+  if (!name) {
+    return null;
+  }
+
+  const id = mapping.get(name.toLowerCase());
 
   if (id === undefined) {
     throw new Error(
-      `会社ID ${companyId}: ${fieldName} の移行先IDが見つかりません。元ID: ${sourceId}`
+      `会社ID ${companyId}: ${fieldName}「${name}」に対応するソフトウェアマスターが見つかりません。`
     );
   }
 
@@ -299,6 +313,11 @@ async function writeCompanies(
       source.dealer ?? null,
       source.delivery_date ?? null,
       source.calendar_quantity ?? null,
+      source.pref_code ?? null,
+      source.chiku_name ?? null,
+      source.city_id ?? null,
+      source.sales_area_name ?? null,
+      source.sales_area_id ?? null,
       source.created_at ?? new Date(),
       new Date(),
       source.deleted_at ?? null,
@@ -437,8 +456,8 @@ async function writeVisits(
     item.mergedCompanyId,
     item.historyType,
     item.date,
+    item.title,
     item.category,
-    "",
     item.content,
     employeeIds.get(item.userName.trim()) ?? null,
     item.userName,
@@ -456,8 +475,8 @@ async function writeVisits(
       "company_id",
       "history_type",
       "date",
+      "title",
       "category",
-      "inquiry",
       "content",
       "user_id",
       "user_name",
@@ -552,13 +571,23 @@ export async function writePostgresMigration(): Promise<void> {
     await client.query("BEGIN");
     transactionStarted = true;
 
+    await ensureCompanyColumns(client);
     await createLegacyDataTable(client);
     await deleteMigrationData(client);
 
+    console.log("\n===== companies 登録 =====");
     await writeCompanies(client, data, softwareIds);
+
+    console.log("\n===== company_legacy_data 登録 =====");
     await writeLegacyData(client, data);
+
+    console.log("\n===== company_contacts 登録 =====");
     await writeContacts(client, data);
+
+    console.log("\n===== company_deliveries 登録 =====");
     await writeDeliveries(client, data, categoryIds);
+
+    console.log("\n===== visit_history 登録 =====");
     await writeVisits(client, data, employeeIds);
 
     await resetIdentitySequences(client);
@@ -571,7 +600,7 @@ export async function writePostgresMigration(): Promise<void> {
     await client.query("COMMIT");
     transactionStarted = false;
 
-    console.log("PostgreSQLへの移行が完了しました。");
+    console.log("\nPostgreSQLへの移行が完了しました。");
     console.log(`会社: ${data.companies.length} 件`);
     console.log(`旧データ: ${data.legacyData.length} 件`);
     console.log(`担当者: ${data.contacts.length} 件`);

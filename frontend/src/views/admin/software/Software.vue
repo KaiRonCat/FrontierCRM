@@ -358,79 +358,6 @@ onMounted(() => {
 
 <template>
   <div class="software-page">
-    <div class="software-heading">
-      <div class="software-title-group">
-        <div class="software-title-icon">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            width="23"
-            height="23"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <rect x="3" y="4" width="18" height="16" rx="2" />
-            <path d="M7 8h10M7 12h10M7 16h5" />
-          </svg>
-        </div>
-        <div>
-          <h2>ソフトウェア</h2>
-          <p>登録されているソフトウェアの管理・表示順の設定</p>
-        </div>
-      </div>
-
-      <div class="software-heading-actions">
-        <button
-          type="button"
-          class="software-reload-button"
-          :disabled="isLoading || isSaving || isSavingOrder"
-          @click="loadSoftware"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            width="17"
-            height="17"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M20 7v5h-5" />
-            <path d="M4 17v-5h5" />
-            <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12" />
-            <path d="M4 12l2.8 5a7 7 0 0 0 11.6-2" />
-          </svg>
-          再読み込み
-        </button>
-
-        <button
-          type="button"
-          class="software-add-button"
-          :disabled="isSaving || isSavingOrder"
-          @click="openCreateModal"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-          >
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          新規登録
-        </button>
-      </div>
-    </div>
-
     <div class="software-toolbar">
       <div class="software-search-wrap">
         <svg
@@ -464,6 +391,27 @@ onMounted(() => {
         <span class="software-saving-dot"></span>
         表示順を保存しています...
       </span>
+
+      <button
+        type="button"
+        class="software-add-button"
+        :disabled="isSaving || isSavingOrder"
+        @click="openCreateModal"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        新規登録
+      </button>
     </div>
 
     <div

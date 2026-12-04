@@ -1,20 +1,21 @@
+
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import {
-  addDoc,
-  collection,
-  deleteDoc,
-  doc,
-  getDoc,
-  getDocs,
-  query,
-  where,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-  writeBatch,
-} from "firebase/firestore";
-import { db } from "../../../firebase";
+  getSalesAreaData,
+  createSalesArea,
+  updateSalesArea,
+  setSalesAreaEnabled,
+  reorderSalesAreas,
+  updateCitySalesArea,
+  setCityEnabled,
+  assignCityUser,
+  createChildCity as createChildCityApi,
+  getCityUsage,
+  deleteCity,
+  updatePrefectureSettings,
+  type SalesAreaData,
+} from "../../../data/adminApi";
 import { prefectures } from "../../../data/prefectures";
 import PrefSettings from "./components/PrefSettings.vue";
 import AreaList from "./components/AreaList.vue";
@@ -47,23 +48,49 @@ type City = {
   sales_area_id: string;
   user_id: string;
   enabled: boolean;
-  sort_order?: number;
 };
 
 type Staff = {
   id: string;
   code?: string;
   name: string;
-  role: string;
+  role?: string;
   enabled: boolean;
-  deleted?: boolean;
 };
 
-type PrefectureSettingsData = {
-  prefecture_settings?: {
-    visible_codes?: string[];
-    sort_order?: string[];
-  };
+type PrefectureRow = {
+  code: string;
+  name?: string;
+  visible: boolean;
+  sort_order: number;
+};
+
+type ApiCity = {
+  id: number | string;
+  parent_id: number | string | null;
+  prefecture_code: string;
+  base_city_code: string;
+  name: string;
+  sales_area_id: number | string | null;
+  user_id: number | string | null;
+  enabled: boolean;
+};
+
+type ApiSalesArea = {
+  id: number | string;
+  prefecture_code: string;
+  name: string;
+  memo?: string | null;
+  enabled: boolean;
+  sort_order?: number;
+};
+
+type ApiStaff = {
+  id: number | string;
+  code?: string | null;
+  name: string;
+  role?: string;
+  enabled: boolean;
 };
 
 // ========================================
@@ -88,6 +115,11 @@ const loading = ref(false);
 const saving = ref(false);
 const errorMessage = ref("");
 
+// PostgreSQLのIDを数値に変換
+function toNumberId(id: string | number): number {
+  return Number(id);
+}
+
 // ========================================
 // 都道府県共通設定
 // ========================================
@@ -100,11 +132,8 @@ const prefectureOrder = ref<string[]>(
   prefectures.map((p) => p.code)
 );
 
-const loadingSettings = ref(false);
 const savingSettings = ref(false);
 const settingsError = ref("");
-
-const settingsRef = doc(db, "system_settings", "common");
 
 // 都道府県の表示順を適用
 function orderedPrefectures(): Prefecture[] {
@@ -131,56 +160,6 @@ const visiblePrefectures = computed(() =>
     visibleCodes.value.includes(p.code)
   )
 );
-
-// 都道府県設定の読み込み
-async function loadSettings() {
-  loadingSettings.value = true;
-  settingsError.value = "";
-
-  try {
-    const snapshot = await getDoc(settingsRef);
-
-    if (!snapshot.exists()) {
-      visibleCodes.value = prefectures.map((p) => p.code);
-      prefectureOrder.value = prefectures.map((p) => p.code);
-      return;
-    }
-
-    const data = snapshot.data() as PrefectureSettingsData;
-    const settings = data.prefecture_settings;
-    const validCodes = new Set(
-      prefectures.map((p) => p.code)
-    );
-
-    visibleCodes.value = Array.isArray(settings?.visible_codes)
-      ? settings.visible_codes.filter((code) =>
-          validCodes.has(code)
-        )
-      : prefectures.map((p) => p.code);
-
-    const savedOrder = Array.isArray(settings?.sort_order)
-      ? settings.sort_order
-      : [];
-
-    prefectureOrder.value = [
-      ...savedOrder.filter((code) => validCodes.has(code)),
-      ...prefectures
-        .map((p) => p.code)
-        .filter((code) => !savedOrder.includes(code)),
-    ];
-  } catch (error) {
-    console.error(
-      "都道府県設定の読み込みに失敗しました:",
-      error
-    );
-
-    settingsError.value = "都道府県設定を読み込めませんでした。";
-    visibleCodes.value = prefectures.map((p) => p.code);
-    prefectureOrder.value = prefectures.map((p) => p.code);
-  } finally {
-    loadingSettings.value = false;
-  }
-}
 
 // 都道府県設定の保存
 async function savePrefSettings(settings: {
@@ -209,17 +188,14 @@ async function savePrefSettings(settings: {
       }
     }
 
-    await setDoc(
-      settingsRef,
-      {
-        prefecture_settings: {
-          visible_codes: nextVisibleCodes,
-          sort_order: nextOrder,
-        },
-        updated_at: serverTimestamp(),
-      },
-      { merge: true }
-    );
+    const prefectureSettings: PrefectureRow[] =
+      nextOrder.map((code, index) => ({
+        code,
+        visible: nextVisibleCodes.includes(code),
+        sort_order: index + 1,
+      }));
+
+    await updatePrefectureSettings(prefectureSettings);
 
     visibleCodes.value = nextVisibleCodes;
     prefectureOrder.value = nextOrder;
@@ -229,7 +205,8 @@ async function savePrefSettings(settings: {
       error
     );
 
-    settingsError.value = "都道府県設定を保存できませんでした。";
+    settingsError.value =
+      "都道府県設定を保存できませんでした。";
     throw error;
   } finally {
     savingSettings.value = false;
@@ -353,19 +330,15 @@ const rootCities = computed(() =>
 
 // 指定した市町村に属する地区
 function cityChildren(parentId: string) {
-  return areaCities.value.filter(
-    (city) => city.parent_id === parentId
-  );
+  return areaCities.value
+    .filter((city) => city.parent_id === parentId)
+    .sort(compareCityCode);
 }
 
 // 担当者として選択可能な社員
 const availableStaff = computed(() =>
   staff.value
-    .filter(
-      (person) =>
-        person.enabled === true &&
-        person.deleted !== true
-    )
+    .filter((person) => person.enabled === true)
     .sort((a, b) => {
       const codeA = a.code?.trim() ?? "";
       const codeB = b.code?.trim() ?? "";
@@ -391,7 +364,7 @@ function getAreaName(areaId: string) {
 }
 
 // ========================================
-// Firestoreデータ取得
+// PostgreSQL APIデータ取得
 // ========================================
 
 async function loadData() {
@@ -399,26 +372,73 @@ async function loadData() {
   errorMessage.value = "";
 
   try {
-    const [areaSnap, citySnap, staffSnap] = await Promise.all([
-      getDocs(collection(db, "sales_areas")),
-      getDocs(collection(db, "cities")),
-      getDocs(collection(db, "users")),
-    ]);
+    const data = await getSalesAreaData() as SalesAreaData & {
+      areas: ApiSalesArea[];
+      cities: ApiCity[];
+      staff: ApiStaff[];
+      prefectures: PrefectureRow[];
+    };
 
-    salesAreas.value = areaSnap.docs.map((d) => ({
-      id: d.id,
-      ...d.data(),
-    } as SalesArea));
+    salesAreas.value = data.areas.map((area) => ({
+      id: String(area.id),
+      prefecture_code: area.prefecture_code,
+      name: area.name,
+      memo: area.memo ?? undefined,
+      enabled: area.enabled,
+      sort_order: area.sort_order,
+    }));
 
-    cities.value = citySnap.docs.map((d) => ({
-      id: d.id,
-      ...d.data(),
-    } as City));
+    cities.value = data.cities.map((city) => ({
+      id: String(city.id),
+      parent_id:
+        city.parent_id == null ? null : String(city.parent_id),
+      prefecture_code: city.prefecture_code,
+      base_city_code: city.base_city_code,
+      name: city.name,
+      sales_area_id:
+        city.sales_area_id == null
+          ? ""
+          : String(city.sales_area_id),
+      user_id:
+        city.user_id == null ? "" : String(city.user_id),
+      enabled: city.enabled,
+    }));
 
-    staff.value = staffSnap.docs.map((d) => ({
-      id: d.id,
-      ...d.data(),
-    } as Staff));
+    staff.value = data.staff.map((person) => ({
+      id: String(person.id),
+      code: person.code ?? undefined,
+      name: person.name,
+      enabled: person.enabled,
+    }));
+
+    const validCodes = new Set(
+      prefectures.map((p) => p.code)
+    );
+
+    const prefectureRows = data.prefectures ?? [];
+
+    const visible = prefectureRows
+      .filter((p) => p.visible)
+      .map((p) => p.code)
+      .filter((code) => validCodes.has(code));
+
+    visibleCodes.value =
+      prefectureRows.length > 0
+        ? visible
+        : prefectures.map((p) => p.code);
+
+    const sortedPrefectures = [...prefectureRows]
+      .filter((p) => validCodes.has(p.code))
+      .sort((a, b) => a.sort_order - b.sort_order);
+
+    const savedOrder = sortedPrefectures.map((p) => p.code);
+
+    prefectureOrder.value = [
+      ...savedOrder,
+      ...prefectures
+        .map((p) => p.code)
+        .filter((code) => !savedOrder.includes(code)),
+    ];
 
     if (
       !visiblePrefectures.value.some(
@@ -442,7 +462,7 @@ async function loadData() {
     console.error("営業エリア管理データ取得エラー:", error);
 
     errorMessage.value =
-      "データを読み込めませんでした。Firestoreの設定を確認してください。";
+      "データを読み込めませんでした。APIの設定を確認してください。";
   } finally {
     loading.value = false;
   }
@@ -507,30 +527,28 @@ async function createArea() {
         0
       ) + 1;
 
-    const result = await addDoc(
-      collection(db, "sales_areas"),
-      {
-        prefecture_code: selectedPrefectureCode.value,
-        name,
-        enabled: true,
-        sort_order: nextOrder,
-        created_at: serverTimestamp(),
-        updated_at: serverTimestamp(),
-      }
-    );
-
-    salesAreas.value.push({
-      id: result.id,
+    const result = await createSalesArea({
       prefecture_code: selectedPrefectureCode.value,
       name,
-      enabled: true,
-      sort_order: nextOrder,
-    });
+    }) as { area: ApiSalesArea };
 
-    selectedAreaId.value = result.id;
+    const createdArea = result.area;
+
+    const newArea: SalesArea = {
+      id: String(createdArea.id),
+      prefecture_code: createdArea.prefecture_code,
+      name: createdArea.name,
+      memo: createdArea.memo ?? undefined,
+      enabled: createdArea.enabled,
+      sort_order: createdArea.sort_order ?? nextOrder,
+    };
+
+    salesAreas.value.push(newArea);
+
+    selectedAreaId.value = newArea.id;
     selectedCityId.value = "";
-    editingAreaId.value = result.id;
-    editingAreaName.value = name;
+    editingAreaId.value = newArea.id;
+    editingAreaName.value = newArea.name;
     newAreaName.value = "";
   } catch (error) {
     console.error(error);
@@ -563,9 +581,9 @@ async function saveArea(area: SalesArea) {
   errorMessage.value = "";
 
   try {
-    await updateDoc(doc(db, "sales_areas", area.id), {
+    await updateSalesArea(toNumberId(area.id), {
       name,
-      updated_at: serverTimestamp(),
+      memo: area.memo ?? null,
     });
 
     area.name = name;
@@ -604,16 +622,9 @@ async function reorderArea(
   errorMessage.value = "";
 
   try {
-    const batch = writeBatch(db);
-
-    areas.forEach((item, index) => {
-      batch.update(doc(db, "sales_areas", item.id), {
-        sort_order: index + 1,
-        updated_at: serverTimestamp(),
-      });
-    });
-
-    await batch.commit();
+    await reorderSalesAreas(
+      areas.map((area) => toNumberId(area.id))
+    );
 
     areas.forEach((item, index) => {
       item.sort_order = index + 1;
@@ -633,10 +644,10 @@ async function toggleArea(area: SalesArea) {
   try {
     const newEnabled = !area.enabled;
 
-    await updateDoc(doc(db, "sales_areas", area.id), {
-      enabled: newEnabled,
-      updated_at: serverTimestamp(),
-    });
+    await setSalesAreaEnabled(
+      toNumberId(area.id),
+      newEnabled
+    );
 
     area.enabled = newEnabled;
   } catch (error) {
@@ -656,89 +667,7 @@ function hasChildren(city: City) {
   );
 }
 
-// 同じ親に属する区・市町村・地区を取得
-function getSiblingCities(city: City) {
-  return cities.value
-    .filter(
-      (item) =>
-        item.prefecture_code === city.prefecture_code &&
-        item.sales_area_id === city.sales_area_id &&
-        (item.parent_id ?? null) === (city.parent_id ?? null)
-    )
-    .sort((a, b) => {
-      const orderA = a.sort_order ?? 999999;
-      const orderB = b.sort_order ?? 999999;
-
-      return (
-        orderA - orderB ||
-        a.name.localeCompare(b.name, "ja")
-      );
-    });
-}
-
-// 並び順の次の番号
-function getNextSortOrder(items: City[]) {
-  return (
-    items.reduce(
-      (max, item) => Math.max(max, item.sort_order ?? 0),
-      0
-    ) + 1
-  );
-}
-
-// ドラッグによる市町村・地区の並び替え
-async function reorderCity(
-  draggedCity: City,
-  targetCity: City
-) {
-  if (draggedCity.id === targetCity.id) return;
-
-  const siblings = getSiblingCities(draggedCity);
-
-  if (!siblings.some((item) => item.id === targetCity.id)) {
-    return;
-  }
-
-  const fromIndex = siblings.findIndex(
-    (item) => item.id === draggedCity.id
-  );
-
-  const toIndex = siblings.findIndex(
-    (item) => item.id === targetCity.id
-  );
-
-  if (fromIndex < 0 || toIndex < 0) return;
-
-  const reordered = [...siblings];
-  const [moved] = reordered.splice(fromIndex, 1);
-  reordered.splice(toIndex, 0, moved);
-
-  errorMessage.value = "";
-
-  try {
-    const batch = writeBatch(db);
-
-    reordered.forEach((city, index) => {
-      const sortOrder = index + 1;
-
-      batch.update(doc(db, "cities", city.id), {
-        sort_order: sortOrder,
-        updated_at: serverTimestamp(),
-      });
-    });
-
-    await batch.commit();
-
-    reordered.forEach((city, index) => {
-      city.sort_order = index + 1;
-    });
-  } catch (error) {
-    console.error(error);
-    errorMessage.value = "並び順を保存できませんでした。";
-  }
-}
-
-// 市町村を別の営業エリアへ移動
+// 市町村を選択中の営業エリアへ移動
 async function addCityToArea(city: City) {
   if (!selectedAreaId.value) return;
 
@@ -763,24 +692,12 @@ async function addCityToArea(city: City) {
   errorMessage.value = "";
 
   try {
-    const targetSiblings = cities.value.filter(
-      (item) =>
-        item.prefecture_code === city.prefecture_code &&
-        item.sales_area_id === selectedAreaId.value &&
-        (item.parent_id ?? null) === (city.parent_id ?? null) &&
-        item.id !== city.id
+    await updateCitySalesArea(
+      toNumberId(city.id),
+      toNumberId(selectedAreaId.value)
     );
 
-    const sortOrder = getNextSortOrder(targetSiblings);
-
-    await updateDoc(doc(db, "cities", city.id), {
-      sales_area_id: selectedAreaId.value,
-      sort_order: sortOrder,
-      updated_at: serverTimestamp(),
-    });
-
     city.sales_area_id = selectedAreaId.value;
-    city.sort_order = sortOrder;
     selectedCityId.value = city.id;
   } catch (error) {
     console.error(error);
@@ -801,10 +718,7 @@ async function removeCityFromArea(city: City) {
   errorMessage.value = "";
 
   try {
-    await updateDoc(doc(db, "cities", city.id), {
-      sales_area_id: "",
-      updated_at: serverTimestamp(),
-    });
+    await updateCitySalesArea(toNumberId(city.id), null);
 
     city.sales_area_id = "";
     selectedCityId.value = "";
@@ -830,29 +744,21 @@ async function toggleCity(city: City) {
   try {
     const newEnabled = !city.enabled;
 
-    const updateData: {
-      enabled: boolean;
-      updated_at: ReturnType<typeof serverTimestamp>;
-      sales_area_id?: string;
-    } = {
-      enabled: newEnabled,
-      updated_at: serverTimestamp(),
-    };
-
     if (isParent) {
-      updateData.sales_area_id = "";
-    }
-
-    await updateDoc(doc(db, "cities", city.id), updateData);
-
-    city.enabled = newEnabled;
-
-    if (isParent) {
+      await updateCitySalesArea(toNumberId(city.id), null);
       city.sales_area_id = "";
     }
+
+    await setCityEnabled(
+      toNumberId(city.id),
+      newEnabled
+    );
+
+    city.enabled = newEnabled;
   } catch (error) {
     console.error(error);
-    errorMessage.value = "市町村の状態を更新できませんでした。";
+    errorMessage.value =
+      "市町村の状態を更新できませんでした。";
   }
 }
 
@@ -873,51 +779,36 @@ async function createChildCity() {
   errorMessage.value = "";
 
   try {
-    const siblings = cities.value.filter(
-      (city) =>
-        city.prefecture_code === parent.prefecture_code &&
-        city.parent_id === parent.id
-    );
-
-    const sortOrder = getNextSortOrder(siblings);
-    const newCityRef = doc(collection(db, "cities"));
-
-    const batch = writeBatch(db);
-
-    batch.update(doc(db, "cities", parent.id), {
-      sales_area_id: "",
-      enabled: false,
-      updated_at: serverTimestamp(),
-    });
-
-    batch.set(newCityRef, {
-      parent_id: parent.id,
-      prefecture_code: parent.prefecture_code,
-      base_city_code: parent.base_city_code,
-      name,
-      sales_area_id: "",
-      user_id: "",
-      enabled: true,
-      sort_order: sortOrder,
-      created_at: serverTimestamp(),
-      updated_at: serverTimestamp(),
-    });
-
-    await batch.commit();
+    const result = await createChildCityApi(
+      toNumberId(parent.id),
+      name
+    ) as {
+      city: ApiCity;
+    };
 
     parent.sales_area_id = "";
     parent.enabled = false;
 
+    const createdCity = result.city;
+
     cities.value.push({
-      id: newCityRef.id,
-      parent_id: parent.id,
-      prefecture_code: parent.prefecture_code,
-      base_city_code: parent.base_city_code,
-      name,
-      sales_area_id: "",
-      user_id: "",
-      enabled: true,
-      sort_order: sortOrder,
+      id: String(createdCity.id),
+      parent_id:
+        createdCity.parent_id == null
+          ? null
+          : String(createdCity.parent_id),
+      prefecture_code: createdCity.prefecture_code,
+      base_city_code: createdCity.base_city_code,
+      name: createdCity.name,
+      sales_area_id:
+        createdCity.sales_area_id == null
+          ? ""
+          : String(createdCity.sales_area_id),
+      user_id:
+        createdCity.user_id == null
+          ? ""
+          : String(createdCity.user_id),
+      enabled: createdCity.enabled,
     });
 
     newCityName.value = "";
@@ -948,13 +839,11 @@ async function deleteChildCity(city: City) {
   errorMessage.value = "";
 
   try {
-    const companiesQuery = query(
-      collection(db, "companies"),
-      where("city_id", "==", city.id)
+    const usageResult = await getCityUsage(
+      toNumberId(city.id)
     );
 
-    const companiesSnapshot = await getDocs(companiesQuery);
-    const usageCount = companiesSnapshot.size;
+    const usageCount = Number(usageResult.usage_count ?? 0);
 
     if (usageCount > 0) {
       window.alert(
@@ -969,7 +858,7 @@ async function deleteChildCity(city: City) {
 
     if (!confirmed) return;
 
-    await deleteDoc(doc(db, "cities", city.id));
+    await deleteCity(toNumberId(city.id));
 
     cities.value = cities.value.filter(
       (item) => item.id !== city.id
@@ -995,10 +884,10 @@ async function assignUser(city: City, userId: string) {
   errorMessage.value = "";
 
   try {
-    await updateDoc(doc(db, "cities", city.id), {
-      user_id: userId,
-      updated_at: serverTimestamp(),
-    });
+    await assignCityUser(
+      toNumberId(city.id),
+      userId ? toNumberId(userId) : null
+    );
 
     city.user_id = userId;
   } catch (error) {
@@ -1026,9 +915,6 @@ const areaName = computed(() =>
 // 地区入力欄の展開状態
 const expandedCityId = ref("");
 
-// ドラッグ中の市町村・地区
-const draggingCity = ref<City | null>(null);
-
 // 未所属の市町村のうち、現在の営業エリアに表示されていないもの
 const availableCities = computed(() =>
   unassignedCities.value.filter(
@@ -1052,9 +938,9 @@ const availableRootCities = computed(() =>
 
 // 未所属一覧で指定した市町村に属する地区
 function availableCityChildren(parentId: string) {
-  return availableCities.value.filter(
-    (city) => city.parent_id === parentId
-  );
+  return availableCities.value
+    .filter((city) => city.parent_id === parentId)
+    .sort(compareCityCode);
 }
 
 // 営業エリア名の入力値更新
@@ -1092,26 +978,6 @@ function handleReorderArea(
   targetArea: SalesArea
 ) {
   void reorderArea(draggedArea, targetArea);
-}
-
-// 市町村・地区のドラッグ開始
-function startCityDrag(city: City) {
-  draggingCity.value = city;
-}
-
-// 市町村・地区のドロップ
-async function dropCity(targetCity: City) {
-  const sourceCity = draggingCity.value;
-  draggingCity.value = null;
-
-  if (!sourceCity || sourceCity.id === targetCity.id) return;
-
-  await reorderCity(sourceCity, targetCity);
-}
-
-// 市町村・地区のドラッグ終了
-function endCityDrag() {
-  draggingCity.value = null;
 }
 
 // 地区入力欄の開閉
@@ -1182,10 +1048,10 @@ async function handleSavePrefSettings(settings: {
 // ========================================
 
 onMounted(async () => {
-  await loadSettings();
   await loadData();
 });
 </script>
+
 <template>
   <section class="sales-area-page">
     <header class="sales-area-header">
@@ -1240,6 +1106,10 @@ onMounted(async () => {
 
     <div v-if="errorMessage" class="sales-area-error">
       {{ errorMessage }}
+    </div>
+
+    <div v-if="settingsError" class="sales-area-error">
+      {{ settingsError }}
     </div>
 
     <div v-if="loading" class="sales-area-loading">
@@ -1329,23 +1199,8 @@ onMounted(async () => {
             >
               <div
                 class="city-row"
-                :class="{
-                  chosen: selectedCityId === city.id,
-                  dragging: draggingCity?.id === city.id
-                }"
-                @dragover.prevent
-                @drop.prevent="dropCity(city)"
+                :class="{ chosen: selectedCityId === city.id }"
               >
-                <span
-                  class="city-drag-handle"
-                  draggable="true"
-                  title="ドラッグして並び替え"
-                  @dragstart.stop="startCityDrag(city)"
-                  @dragend="endCityDrag"
-                >
-                  ⠿
-                </span>
-
                 <button
                   v-if="!city.parent_id"
                   type="button"
@@ -1426,23 +1281,8 @@ onMounted(async () => {
                 v-for="child in cityChildren(city.id)"
                 :key="child.id"
                 class="city-row child-row"
-                :class="{
-                  chosen: selectedCityId === child.id,
-                  dragging: draggingCity?.id === child.id
-                }"
-                @dragover.prevent
-                @drop.prevent="dropCity(child)"
+                :class="{ chosen: selectedCityId === child.id }"
               >
-                <span
-                  class="city-drag-handle"
-                  draggable="true"
-                  title="ドラッグして並び替え"
-                  @dragstart.stop="startCityDrag(child)"
-                  @dragend="endCityDrag"
-                >
-                  ⠿
-                </span>
-
                 <span class="child-toggle-spacer"></span>
 
                 <button

@@ -20,7 +20,6 @@ function selectPage(page: string) {
   isCollapsed.value = true;
   emit("select", page);
 }
-
 </script>
 
 <template>
@@ -90,7 +89,8 @@ function selectPage(page: string) {
       <button
         type="button"
         class="menu-item"
-        title="顧客管理"
+        :class="{ active: currentPage === 'customers' }"
+        title="会社検索"
         @click="selectPage('customers')"
       >
         <svg
@@ -110,13 +110,14 @@ function selectPage(page: string) {
           <path d="M20 21v-2a4 4 0 0 0-3-3.87" />
           <path d="M17 3.13a4 4 0 0 1 0 7.75" />
         </svg>
-        <span v-if="!isCollapsed">顧客管理</span>
+        <span v-if="!isCollapsed">会社検索</span>
       </button>
 
       <button
         type="button"
         class="menu-item"
-        title="営業管理"
+        :class="{ active: currentPage === 'sales' }"
+        title="会社詳細"
         @click="selectPage('sales')"
       >
         <svg
@@ -136,12 +137,13 @@ function selectPage(page: string) {
           <path d="M3 12h18" />
           <path d="M10 12v2h4v-2" />
         </svg>
-        <span v-if="!isCollapsed">営業管理</span>
+        <span v-if="!isCollapsed">会社詳細</span>
       </button>
 
       <button
         type="button"
         class="menu-item"
+        :class="{ active: currentPage === 'contracts' }"
         title="契約管理"
         @click="selectPage('contracts')"
       >
@@ -168,6 +170,7 @@ function selectPage(page: string) {
       <button
         type="button"
         class="menu-item"
+        :class="{ active: currentPage === 'products' }"
         title="製品管理"
         @click="selectPage('products')"
       >
@@ -194,6 +197,7 @@ function selectPage(page: string) {
       <button
         type="button"
         class="menu-item"
+        :class="{ active: currentPage === 'maintenance' }"
         title="保守管理"
         @click="selectPage('maintenance')"
       >
@@ -219,6 +223,7 @@ function selectPage(page: string) {
       <button
         type="button"
         class="menu-item"
+        :class="{ active: currentPage === 'schedule' }"
         title="スケジュール"
         @click="selectPage('schedule')"
       >
@@ -245,6 +250,7 @@ function selectPage(page: string) {
       <button
         type="button"
         class="menu-item"
+        :class="{ active: currentPage === 'todo' }"
         title="ToDo"
         @click="selectPage('todo')"
       >
@@ -270,6 +276,7 @@ function selectPage(page: string) {
       <button
         type="button"
         class="menu-item"
+        :class="{ active: currentPage === 'notices' }"
         title="お知らせ"
         @click="selectPage('notices')"
       >
@@ -294,6 +301,7 @@ function selectPage(page: string) {
       <button
         type="button"
         class="menu-item"
+        :class="{ active: currentPage === 'shared' }"
         title="共有情報"
         @click="selectPage('shared')"
       >

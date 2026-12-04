@@ -1,12 +1,19 @@
 
 import { Router } from "express";
-import { getFirestore } from "firebase-admin/firestore";
-import { adminAuth } from "./firebase.js";
+import {
+  adminAuth,
+  adminDb,
+} from "@frontier/firebase-auth";
+import type {
+  DocumentData,
+  DocumentReference,
+  Transaction,
+} from "firebase-admin/firestore";
 import { requireAdmin } from "./admin-auth.js";
 import { createTransport } from "nodemailer";
 
 const router = Router();
-const db = getFirestore();
+const db = adminDb;
 
 interface EmployeeInput {
   code: string;
@@ -112,7 +119,7 @@ async function getBranchNameMap(): Promise<Map<string, string>> {
 
 // 既存社員の branch が未登録の場合だけ旧 branch_id から補完
 function getEmployeeBranch(
-  employee: FirebaseFirestore.DocumentData,
+  employee: DocumentData,
   branchMap: Map<string, string>
 ): string {
   if (typeof employee.branch === "string") {
@@ -206,7 +213,7 @@ router.get("/", requireAdmin, async (_req, res) => {
 
 // 社員新規登録
 router.post("/", requireAdmin, async (req, res) => {
-  let employeeRef: FirebaseFirestore.DocumentReference | null = null;
+  let employeeRef: DocumentReference | null = null;
   let createdAuthUid: string | null = null;
 
   try {
@@ -542,7 +549,7 @@ router.put("/:userId", requireAdmin, async (req, res) => {
 
         const newAccountRef = db.collection("user_accounts").doc(uid);
 
-        await db.runTransaction(async (transaction) => {
+        await db.runTransaction(async (transaction: Transaction) => {
           const existingAccount = await transaction.get(newAccountRef);
 
           if (existingAccount.exists) {
@@ -645,7 +652,7 @@ router.put("/:userId", requireAdmin, async (req, res) => {
         await adminAuth.revokeRefreshTokens(uid);
       }
 
-      await db.runTransaction(async (transaction) => {
+      await db.runTransaction(async (transaction: Transaction) => {
         transaction.update(employeeRef, {
           code: form.code.trim(),
           name: form.name.trim(),

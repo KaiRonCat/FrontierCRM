@@ -74,7 +74,6 @@ async function restoreScrollPosition() {
   });
 }
 
-// 登録済み社員の所属営業所から候補を作成
 const branchOrder = [
   "00 本社",
   "01 熊本営業所",
@@ -193,7 +192,6 @@ const filteredEmployees = computed(() => {
   });
 });
 
-// 社員データ読み込み
 async function loadData() {
   loading.value = true;
   errorMessage.value = "";
@@ -248,7 +246,6 @@ async function loadData() {
   }
 }
 
-// 新規登録モーダル
 function openCreateModal() {
   successMessage.value = "";
   errorMessage.value = "";
@@ -257,7 +254,6 @@ function openCreateModal() {
   modalVisible.value = true;
 }
 
-// 編集モーダル
 function openEditModal(employee: Employee) {
   successMessage.value = "";
   errorMessage.value = "";
@@ -266,7 +262,6 @@ function openEditModal(employee: Employee) {
   modalVisible.value = true;
 }
 
-// モーダルを閉じる
 function closeModal() {
   if (saving.value) return;
 
@@ -274,7 +269,6 @@ function closeModal() {
   selectedEmployee.value = null;
 }
 
-// 社員情報保存
 async function saveEmployee(form: EmployeeForm) {
   if (saving.value) return;
 
@@ -319,7 +313,6 @@ async function saveEmployee(form: EmployeeForm) {
   }
 }
 
-// 初回パスワード設定案内メール送信
 async function sendPasswordEmail(employee: Employee) {
   if (sendingEmailUserId.value) return;
 
@@ -367,7 +360,6 @@ async function sendPasswordEmail(employee: Employee) {
   }
 }
 
-// 論理削除
 async function deleteEmployee(employeeId: string) {
   if (saving.value) return;
 
@@ -406,23 +398,6 @@ onMounted(() => {
 
 <template>
   <div class="employee-page">
-    <div class="employee-heading">
-      <div>
-        <h1>社員管理</h1>
-        <p>社員情報の登録・編集を行います。</p>
-      </div>
-
-      <div class="employee-heading-actions">
-        <button
-          type="button"
-          class="add-button"
-          @click="openCreateModal"
-        >
-          ＋ 新規登録
-        </button>
-      </div>
-    </div>
-
     <div class="employee-panel">
       <div v-if="errorMessage" class="error-message">
         {{ errorMessage }}
@@ -462,6 +437,14 @@ onMounted(() => {
           <option value="inactive">退職</option>
           <option value="all">すべて</option>
         </select>
+
+        <button
+          type="button"
+          class="add-button"
+          @click="openCreateModal"
+        >
+          ＋ 新規登録
+        </button>
       </div>
 
       <div v-if="loading" class="loading-message">

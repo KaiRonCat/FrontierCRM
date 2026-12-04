@@ -1,9 +1,12 @@
-
 import type { Request, Response, NextFunction } from "express";
-import { verifyFirebaseIdToken } from "@frontier/firebase-auth";
-import { getFirestore } from "firebase-admin/firestore";
 
-const db = getFirestore();
+import {
+  adminDb,
+  verifyFirebaseIdToken,
+} from "@frontier/firebase-auth";
+
+// Firebase初期化済みのFirestoreを使用
+const db = adminDb;
 
 export async function requireAdmin(
   req: Request,
@@ -21,7 +24,7 @@ export async function requireAdmin(
 
   const idToken = authorization.substring(7);
 
-  // 1. Firebase IDトークンを検証（失効・無効化も確認）
+  // 1. Firebase IDトークンを検証
   let uid: string;
 
   try {
@@ -84,7 +87,7 @@ export async function requireAdmin(
     }
 
     res.locals.uid = uid;
-    
+
     next();
   } catch (error) {
     console.error("Admin authorization error:", error);
