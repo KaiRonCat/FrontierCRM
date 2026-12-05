@@ -1,5 +1,5 @@
 
-import { prefectures } from "../../frontend/src/data/prefectures.js";
+import { prefectures } from "../../frontend-common/src/data/prefectures.js";
 import { db } from "./firebase.js";
 import { postgres } from "./postgres.js";
 

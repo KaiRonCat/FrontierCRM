@@ -1,7 +1,7 @@
 
 import type { SelectedCompanySource } from "./select-company-source.js";
 import { convertDate } from "./convert-date.js";
-import { prefectures } from "../../../frontend/src/data/prefectures.js";
+import { prefectures } from "../../../frontend-common/src/data/prefectures.js";
 
 export interface ConvertedCompany {
   mergedId: number;
