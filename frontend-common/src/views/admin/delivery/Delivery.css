@@ -1,0 +1,648 @@
+.delivery-page {
+  width: 100%;
+  min-width: 0;
+  padding: 24px;
+  color: var(--color-text, #263445);
+  font-size: 17px;
+  box-sizing: border-box;
+}
+
+.delivery-page * {
+  box-sizing: border-box;
+}
+
+.delivery-page button,
+.delivery-page input,
+.delivery-page select,
+.delivery-page textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* 全体レイアウト */
+
+.delivery-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* 左側：納品分類 */
+
+.delivery-sidebar {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border, #e4e9f0);
+  border-radius: var(--radius-md, 12px);
+  background: var(--color-surface, #fff);
+  box-shadow: var(
+    --shadow-card,
+    0 2px 10px rgba(31, 45, 61, 0.05)
+  );
+}
+
+.delivery-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 66px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #e4e9f0;
+  background: #f1f4f9;
+}
+
+.delivery-sidebar-title {
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.delivery-category-list {
+  max-height: calc(100vh - 270px);
+  padding: 8px;
+  overflow-y: auto;
+}
+
+.delivery-category-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  margin-bottom: 4px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #fff;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.delivery-category-item:last-child {
+  margin-bottom: 0;
+}
+
+.delivery-category-item:hover {
+  background: #f0f6ff;
+}
+
+.delivery-category-selected,
+.delivery-category-selected:hover {
+  border-color: #b9d1f3;
+  background: #e8f1ff;
+  color: #245da9;
+  font-weight: 600;
+}
+
+.delivery-category-new {
+  min-height: 48px;
+  padding-left: 14px;
+  overflow-wrap: anywhere;
+}
+
+.delivery-category-button {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 5px 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 17px;
+  font-weight: inherit;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.delivery-category-button:disabled {
+  cursor: default;
+}
+
+.delivery-category-handle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  min-height: 32px;
+  color: #8b9aab;
+  font-size: 23px;
+  line-height: 1;
+  user-select: none;
+}
+
+.delivery-category-handle[draggable="true"] {
+  cursor: grab;
+}
+
+.delivery-category-handle[draggable="true"]:active {
+  cursor: grabbing;
+}
+
+.delivery-category-dragging {
+  opacity: 0.4;
+}
+
+/* 右側：項目設定 */
+
+.delivery-settings-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border, #e4e9f0);
+  border-radius: var(--radius-md, 12px);
+  background: var(--color-surface, #fff);
+  box-shadow: var(
+    --shadow-card,
+    0 2px 10px rgba(31, 45, 61, 0.05)
+  );
+}
+
+.delivery-settings-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 66px;
+  padding: 12px 18px;
+  border-bottom: 1px solid #e4e9f0;
+  background: #f1f4f9;
+}
+
+.delivery-settings-name {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.delivery-settings-label {
+  flex-shrink: 0;
+  color: #526174;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.delivery-current-name {
+  min-width: 0;
+  color: var(--color-text, #263445);
+  font-size: 19px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.delivery-category-input {
+  width: 100%;
+  max-width: 420px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #b5c9e2;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--color-text, #263445);
+  font-size: 17px;
+}
+
+.delivery-settings-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 操作ボタン */
+
+.delivery-add,
+.delivery-edit-button,
+.delivery-save-button,
+.delivery-cancel-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 8px);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.delivery-add {
+  padding: 8px 12px;
+}
+
+.delivery-add,
+.delivery-edit-button,
+.delivery-save-button {
+  background: var(--color-primary, #3977d5);
+  color: #fff;
+  box-shadow: 0 2px 5px rgba(57, 119, 213, 0.18);
+}
+
+.delivery-add:not(:disabled):hover,
+.delivery-edit-button:not(:disabled):hover,
+.delivery-save-button:not(:disabled):hover {
+  background: var(--color-primary-hover, #2d65ba);
+}
+
+.delivery-cancel-button {
+  border-color: #e5c45b;
+  background: #fff0b8;
+  color: #765b16;
+}
+
+.delivery-cancel-button:not(:disabled):hover {
+  background: #ffe58a;
+}
+
+.delivery-add:disabled,
+.delivery-edit-button:disabled,
+.delivery-save-button:disabled,
+.delivery-cancel-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* 使用項目数・操作説明 */
+
+.delivery-settings-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 46px;
+  padding: 10px 18px;
+  border-bottom: 1px solid #e4e9f0;
+  background: #fff;
+  color: #526174;
+  font-size: 17px;
+}
+
+.delivery-settings-hint {
+  color: var(--color-muted, #718096);
+  font-size: 14px;
+}
+
+/* 項目設定テーブル */
+
+.delivery-fields-wrap {
+  width: 100%;
+  min-width: 0;
+  max-height: calc(100vh - 330px);
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+
+.delivery-fields-table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 17px;
+}
+
+.delivery-fields-table th,
+.delivery-fields-table td {
+  height: 50px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #e8edf3;
+  vertical-align: middle;
+}
+
+.delivery-fields-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 48px;
+  background: #eaf0f7;
+  color: #526174;
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 1px 0 #d5deea;
+}
+
+.delivery-fields-table tbody tr {
+  background: #fff;
+}
+
+.delivery-fields-table tbody tr:nth-child(even) {
+  background: #fafbfd;
+}
+
+.delivery-fields-table tbody tr:hover {
+  background: #f0f6ff;
+}
+
+.delivery-fields-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* 各列の幅 */
+
+.delivery-fields-table .delivery-field-order {
+  width: 78px;
+  padding-right: 6px;
+  padding-left: 6px;
+  text-align: center;
+}
+
+.delivery-fields-table .delivery-field-enabled {
+  width: 64px;
+  text-align: center;
+}
+
+.delivery-fields-table .delivery-field-label {
+  width: 28%;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.delivery-fields-table .delivery-field-type {
+  width: 190px;
+  text-align: left;
+}
+
+.delivery-fields-table .delivery-field-required {
+  width: 64px;
+  text-align: center;
+}
+
+.delivery-fields-table .delivery-field-options {
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* 項目の並び替え */
+
+.delivery-field-order-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.delivery-field-order-inner > span:last-child {
+  min-width: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.delivery-field-handle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 30px;
+  color: #8b9aab;
+  font-size: 23px;
+  line-height: 1;
+  user-select: none;
+}
+
+.delivery-field-handle[draggable="true"] {
+  cursor: grab;
+}
+
+.delivery-field-handle[draggable="true"]:active {
+  cursor: grabbing;
+}
+
+.delivery-fields-table tbody .delivery-field-dragging {
+  opacity: 0.4;
+}
+
+/* 未使用項目 */
+
+.delivery-fields-table tbody .delivery-field-disabled {
+  background: #f5f6f8;
+  color: #9aa5b1;
+}
+
+.delivery-fields-table tbody .delivery-field-disabled:hover {
+  background: #edf1f6;
+}
+
+.delivery-field-no-options {
+  color: #a0aab6;
+}
+
+/* 入力欄 */
+
+.delivery-field-input,
+.delivery-field-select,
+.delivery-options-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 9px;
+  border: 1px solid #c5d1df;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--color-text, #263445);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.delivery-field-select {
+  padding-right: 24px;
+  cursor: pointer;
+}
+
+.delivery-options-input {
+  min-height: 58px;
+  resize: vertical;
+}
+
+.delivery-category-input:focus,
+.delivery-field-input:focus,
+.delivery-field-select:focus,
+.delivery-options-input:focus {
+  outline: none;
+  border-color: var(--color-primary, #3977d5);
+  box-shadow: 0 0 0 3px rgba(57, 119, 213, 0.12);
+}
+
+.delivery-category-input:disabled,
+.delivery-field-input:disabled,
+.delivery-field-select:disabled,
+.delivery-options-input:disabled {
+  background: #f5f6f8;
+  cursor: not-allowed;
+}
+
+.delivery-field-input::placeholder,
+.delivery-options-input::placeholder,
+.delivery-category-input::placeholder {
+  color: #a0aab6;
+}
+
+/* チェックボックス */
+
+.delivery-fields-table input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  vertical-align: middle;
+  accent-color: var(--color-primary, #3977d5);
+  cursor: pointer;
+}
+
+.delivery-fields-table input[type="checkbox"]:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+/* メッセージ */
+
+.delivery-error {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid #f0caca;
+  border-radius: var(--radius-sm, 8px);
+  background: #fff5f5;
+  color: var(--color-danger, #dc5252);
+  font-size: 17px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.delivery-status {
+  margin: 0 0 12px;
+  color: var(--color-muted, #718096);
+  font-size: 15px;
+}
+
+.delivery-empty {
+  padding: 24px 12px;
+  color: var(--color-muted, #718096);
+  text-align: center;
+}
+
+.delivery-settings-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  padding: 24px;
+  color: var(--color-muted, #718096);
+  text-align: center;
+}
+
+/* 小さいPC画面 */
+
+@media (max-width: 1280px) {
+  .delivery-page {
+    padding: 18px;
+  }
+
+  .delivery-layout {
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .delivery-sidebar-header {
+    padding: 10px;
+  }
+
+  .delivery-settings-header {
+    padding: 12px;
+  }
+
+  .delivery-settings-summary {
+    padding: 10px 12px;
+  }
+}
+
+/* タブレット */
+
+@media (max-width: 900px) {
+  .delivery-page {
+    padding: 16px;
+  }
+
+  .delivery-layout {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .delivery-category-list {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(200px, 1fr)
+    );
+    gap: 6px;
+    max-height: 240px;
+  }
+
+  .delivery-category-item {
+    margin-bottom: 0;
+  }
+
+  .delivery-fields-wrap {
+    max-height: 60vh;
+  }
+}
+
+/* スマートフォン */
+
+@media (max-width: 600px) {
+  .delivery-page {
+    padding: 12px;
+  }
+
+  .delivery-category-list {
+    grid-template-columns: 1fr;
+    max-height: 200px;
+  }
+
+  .delivery-settings-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .delivery-settings-name {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .delivery-settings-actions {
+    justify-content: flex-end;
+  }
+
+  .delivery-settings-summary {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .delivery-category-input {
+    max-width: none;
+  }
+
+  .delivery-fields-wrap {
+    max-height: 55vh;
+  }
+}

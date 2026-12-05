@@ -1,0 +1,77 @@
+
+.reauth-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.reauth-modal {
+  width: 100%;
+  max-width: 420px;
+  padding: 28px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.reauth-modal h2 {
+  margin: 0 0 12px;
+  font-size: 21px;
+}
+
+.reauth-modal p {
+  line-height: 1.6;
+}
+
+.reauth-modal label {
+  display: block;
+  margin: 20px 0 8px;
+  font-weight: 600;
+}
+
+.reauth-modal input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+.reauth-error {
+  color: #c62828;
+  font-size: 14px;
+}
+
+.reauth-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.reauth-actions button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.reauth-cancel {
+  background: #eee;
+}
+
+.reauth-submit {
+  color: #fff;
+  background: #2563eb;
+}
+
+.reauth-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

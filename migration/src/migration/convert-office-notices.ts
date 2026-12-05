@@ -7,9 +7,9 @@ export interface OfficeNotice {
 }
 
 const officeMapping: Record<number, string> = {
-  1: "01 熊本営業所",
-  2: "02 宮崎営業所",
-  3: "03 鹿児島営業所",
+  1: "熊本営業所",
+  2: "宮崎営業所",
+  3: "鹿児島営業所",
 };
 
 export async function convertOfficeNotices(): Promise<OfficeNotice[]> {
@@ -47,7 +47,7 @@ export async function convertOfficeNotices(): Promise<OfficeNotice[]> {
   }[]) {
     if (row.Text !== null) {
       notices.push({
-        office: "04 営業全体",
+        office: "営業全体",
         text: row.Text,
       });
     }

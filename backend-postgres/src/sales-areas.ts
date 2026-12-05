@@ -49,6 +49,7 @@ router.get("/", async (_req: Request, res: Response) => {
           code,
           name,
           name_short,
+          branch,
           enabled,
           is_employee
         FROM employee.users

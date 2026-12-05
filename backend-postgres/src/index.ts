@@ -1,4 +1,3 @@
-
 import "dotenv/config";
 
 import express from "express";
@@ -7,6 +6,10 @@ import employeesRouter from "./employees.js";
 import companiesRouter from "./companies.js";
 import userDataRouter from "./user-data.js";
 import salesAreasRouter from "./sales-areas.js";
+import softwareRouter from "./software.js";
+import dealerMasterRouter from "./dealer-master.js";
+import dashboardRouter from "./dashboard.js";
+import deliveryCategoriesRouter from "./delivery-categories.js";
 
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,7 +20,7 @@ const PORT = Number(process.env.PORT ?? 3200);
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const frontendDistPath = resolve(
   currentDir,
-  "../../frontend-postgres/dist"
+  "../../frontend-common/dist"
 );
 
 app.use(express.json());
@@ -55,6 +58,18 @@ app.use("/", userDataRouter);
 
 // 営業地区割API
 app.use("/sales-areas", salesAreasRouter);
+
+// ソフトウェアAPI
+app.use("/software", softwareRouter);
+
+// 販売店・営業所API
+app.use("/dealer-master", dealerMasterRouter);
+
+// ダッシュボードAPI
+app.use("/dashboard", dashboardRouter);
+
+// 納品区分マスターAPI
+app.use("/delivery-categories", deliveryCategoriesRouter);
 
 // フロントエンドの静的ファイル配信
 app.use(express.static(frontendDistPath));

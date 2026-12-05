@@ -5,10 +5,10 @@ import {
   verifyFirebaseIdToken,
 } from "@frontier/firebase-auth";
 
-// Firebase初期化済みのFirestoreを使用
 const db = adminDb;
 
-export async function requireAdmin(
+// ログイン認証・社員情報の確認
+export async function requireAuth(
   req: Request,
   res: Response,
   next: NextFunction
@@ -24,7 +24,7 @@ export async function requireAdmin(
 
   const idToken = authorization.substring(7);
 
-  // 1. Firebase IDトークンを検証
+  // Firebase IDトークンを検証
   let uid: string;
 
   try {
@@ -40,7 +40,7 @@ export async function requireAdmin(
   }
 
   try {
-    // 2. Firebase UIDからアカウント情報を取得
+    // アカウント情報を取得
     const accountDoc = await db
       .collection("user_accounts")
       .doc(uid)
@@ -55,16 +55,8 @@ export async function requireAdmin(
 
     const account = accountDoc.data();
 
-    // 3. 管理者権限を確認
-    if (account?.role !== "admin") {
-      res.status(403).json({
-        error: "Administrator permission is required.",
-      });
-      return;
-    }
-
-    // 4. 社員マスターとの紐付けを確認
-    const userId = account.user_id;
+    // 社員マスターとの紐付けを確認
+    const userId = account?.user_id;
 
     if (typeof userId !== "string" || !userId.trim()) {
       res.status(403).json({
@@ -73,7 +65,7 @@ export async function requireAdmin(
       return;
     }
 
-    // 5. 在職状態を確認
+    // 在職状態を確認
     const userDoc = await db
       .collection("users")
       .doc(userId)
@@ -87,13 +79,33 @@ export async function requireAdmin(
     }
 
     res.locals.uid = uid;
+    res.locals.userId = userId;
+    res.locals.role = account?.role;
 
     next();
   } catch (error) {
-    console.error("Admin authorization error:", error);
+    console.error("Authorization error:", error);
 
     res.status(500).json({
       error: "Authorization check failed.",
     });
   }
+}
+
+// 管理者権限の確認
+export async function requireAdmin(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  await requireAuth(req, res, () => {
+    if (res.locals.role !== "admin") {
+      res.status(403).json({
+        error: "Administrator permission is required.",
+      });
+      return;
+    }
+
+    next();
+  });
 }

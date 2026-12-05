@@ -1,0 +1,444 @@
+
+.widget-board {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.widget-window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-width: 260px;
+  min-height: 160px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.widget-window-pinned {
+  box-shadow: var(--shadow-menu);
+}
+
+.widget-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  box-sizing: border-box;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  cursor: grab;
+  user-select: none;
+}
+
+.widget-header:active {
+  cursor: grabbing;
+}
+
+.widget-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--widget-accent, var(--color-text));
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.widget-header-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+}
+
+.widget-action-button,
+.widget-button-settings,
+.widget-button-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  box-sizing: border-box;
+  color: var(--color-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.widget-action-button:hover,
+.widget-button-settings:hover {
+  color: var(--color-primary);
+  background: var(--color-bg);
+}
+
+.widget-pin-button.is-active,
+.widget-button-pin {
+  color: var(--widget-accent, var(--color-primary));
+}
+
+.widget-pin-button.is-active svg,
+.widget-button-pin svg {
+  fill: currentColor;
+}
+
+.widget-action-button svg,
+.widget-button-settings svg,
+.widget-button-pin svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.widget-window-content {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+  box-sizing: border-box;
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.widget-window-content > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.widget-iframe {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  box-sizing: border-box;
+  border: 0;
+  background: var(--color-surface);
+}
+
+.widget-empty-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100px;
+  box-sizing: border-box;
+  color: var(--color-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.widget-iframe-warning {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  left: var(--space-3);
+  padding: var(--space-3);
+  box-sizing: border-box;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-card);
+}
+
+.widget-iframe-warning p {
+  margin: 0 0 var(--space-2);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.widget-iframe-open-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  color: #fff;
+  font-size: 12px;
+  background: var(--color-primary);
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.widget-iframe-open-button:hover {
+  background: var(--color-primary-hover);
+}
+
+.widget-resize-handle {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: var(--color-muted);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.widget-resize-handle:hover {
+  color: var(--color-primary);
+}
+
+.widget-resize-handle svg {
+  display: block;
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.widget-button-item {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 36px;
+  box-sizing: border-box;
+}
+
+.widget-open-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  max-width: 280px;
+  padding: 0 var(--space-3);
+  box-sizing: border-box;
+  color: var(--widget-accent, var(--color-primary));
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--color-surface);
+  border: 1px solid var(--widget-accent, var(--color-border));
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.widget-open-button:hover {
+  background: var(--color-bg);
+}
+
+.widget-open-button-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.widget-button-settings,
+.widget-button-pin {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+}
+
+/* ドラッグ操作 */
+.widget-board,
+.widget-board * {
+  user-select: none;
+}
+
+.widget-window-content,
+.widget-window-content * {
+  user-select: text;
+}
+
+/* メモ表示領域 */
+.widget-window-content:has(.dashboard-notice-editor) {
+  padding: 0;
+  overflow: hidden;
+}
+
+.dashboard-notices {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* メモ編集領域 */
+.dashboard-notice-editor {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+/* 編集操作欄 */
+.dashboard-notice-editor-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* 営業所選択 */
+.dashboard-notice-editor-actions select {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 32px 0 12px;
+  box-sizing: border-box;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dashboard-notice-editor-actions select:focus {
+  border-color: var(--color-primary);
+  outline: 2px solid color-mix(in srgb, var(--color-primary) 18%, transparent);
+  outline-offset: 1px;
+}
+
+/* メモごとの表示枠 */
+.dashboard-notice {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* メモ入力欄 */
+.dashboard-notice-editor textarea {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  resize: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  outline: none;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.dashboard-notice-editor textarea:focus {
+  border-color: var(--color-primary);
+  outline: 2px solid color-mix(in srgb, var(--color-primary) 18%, transparent);
+  outline-offset: 1px;
+}
+
+/* 保存・キャンセルボタン */
+.dashboard-notice-editor-actions button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  min-height: 40px;
+  padding: 0 16px;
+  box-sizing: border-box;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.dashboard-notice-editor-actions button:hover:not(:disabled) {
+  background: var(--color-bg);
+  border-color: var(--color-primary);
+}
+
+.dashboard-notice-editor-actions button.primary {
+  color: #fff;
+  background: #19345c;
+  border-color: #19345c;
+}
+
+.dashboard-notice-editor-actions button.primary:hover:not(:disabled) {
+  background: #274a78;
+  border-color: #274a78;
+}
+
+.dashboard-notice-editor-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 保存エラー */
+.dashboard-notice-error {
+  flex: 0 0 auto;
+  margin: 4px 0 0;
+  color: var(--color-danger);
+  font-size: 12px;
+}
+
+/* メモがない場合 */
+.dashboard-empty {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  text-align: center;
+}

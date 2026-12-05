@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 import {
   adminAuth,
@@ -206,7 +205,7 @@ router.get("/", requireAdmin, async (_req, res) => {
     console.error("Employee list error:", error);
 
     res.status(500).json({
-      error: "Failed to retrieve employee list.",
+      error: "社員一覧の取得に失敗しました。",
     });
   }
 });
@@ -219,7 +218,7 @@ router.post("/", requireAdmin, async (req, res) => {
   try {
     if (!isEmployeeInput(req.body)) {
       res.status(400).json({
-        error: "Invalid employee data.",
+        error: "社員情報の入力内容が正しくありません。",
       });
       return;
     }
@@ -312,10 +311,7 @@ router.post("/", requireAdmin, async (req, res) => {
     }
 
     res.status(500).json({
-      error:
-        error instanceof Error
-          ? error.message
-          : "Failed to create employee.",
+      error: "社員の登録に失敗しました。",
     });
   }
 });
@@ -334,7 +330,7 @@ router.post(
 
       if (!employeeDoc.exists || employeeDoc.data()?.deleted === true) {
         res.status(404).json({
-          error: "Employee not found.",
+          error: "社員が見つかりません。",
         });
         return;
       }
@@ -364,7 +360,7 @@ router.post(
 
       if (!isEmail(email)) {
         res.status(400).json({
-          error: "有効なメールアドレスが登録されていません。",
+          error: "有効なメールアドレスを入力してください。",
         });
         return;
       }
@@ -413,16 +409,13 @@ router.post(
 
       res.json({
         status: "ok",
-        message: "初回パスワード設定案内メールを送信しました。",
+        message: "初回案内メールを送信しました。",
       });
     } catch (error) {
       console.error("Initial password email error:", error);
 
       res.status(500).json({
-        error:
-          error instanceof Error
-            ? error.message
-            : "初回案内メールの送信に失敗しました。",
+        error: "初回案内メールの送信に失敗しました。",
       });
     }
   }
@@ -435,7 +428,7 @@ router.put("/:userId", requireAdmin, async (req, res) => {
   try {
     if (!isEmployeeInput(req.body)) {
       res.status(400).json({
-        error: "Invalid employee data.",
+        error: "社員情報の入力内容が正しくありません。",
       });
       return;
     }
@@ -450,7 +443,7 @@ router.put("/:userId", requireAdmin, async (req, res) => {
 
     if (!employeeDoc.exists || employeeDoc.data()?.deleted === true) {
       res.status(404).json({
-        error: "Employee not found.",
+        error: "社員が見つかりません。",
       });
       return;
     }
@@ -463,7 +456,7 @@ router.put("/:userId", requireAdmin, async (req, res) => {
       if (!form.enabled) {
         if (email !== "") {
           res.status(400).json({
-            error: "退職社員にはログイン用メールアドレスを設定できません。",
+            error: "ログインアカウントのない退職社員にはメールアドレスを設定できません。",
           });
           return;
         }
@@ -524,7 +517,7 @@ router.put("/:userId", requireAdmin, async (req, res) => {
 
         if (existingAccount.exists) {
           res.status(409).json({
-            error: "このメールアドレスのFirebaseアカウントは既に連携されています。",
+            error: "このFirebaseアカウントは既に別の社員に紐付いています。",
           });
           return;
         }
@@ -623,7 +616,7 @@ router.put("/:userId", requireAdmin, async (req, res) => {
 
     if (existingAuthUser && existingAuthUser.uid !== uid) {
       res.status(409).json({
-        error: "変更先のメールアドレスは既に使用されています。",
+        error: "このメールアドレスは既に使用されています。",
       });
       return;
     }
@@ -718,10 +711,7 @@ router.put("/:userId", requireAdmin, async (req, res) => {
     console.error("Employee update error:", error);
 
     res.status(500).json({
-      error:
-        error instanceof Error
-          ? error.message
-          : "Failed to update employee.",
+      error: "社員情報の更新に失敗しました。",
     });
   }
 });
@@ -737,7 +727,7 @@ router.delete("/:userId", requireAdmin, async (req, res) => {
 
     if (!employeeDoc.exists) {
       res.status(404).json({
-        error: "Employee not found.",
+        error: "社員が見つかりません。",
       });
       return;
     }
@@ -746,7 +736,7 @@ router.delete("/:userId", requireAdmin, async (req, res) => {
 
     if (data.deleted === true) {
       res.status(409).json({
-        error: "Employee has already been deleted.",
+        error: "この社員は既に削除されています。",
       });
       return;
     }
@@ -785,7 +775,7 @@ router.delete("/:userId", requireAdmin, async (req, res) => {
     console.error("Employee deletion error:", error);
 
     res.status(500).json({
-      error: "Failed to delete employee.",
+      error: "社員の削除に失敗しました。",
     });
   }
 });
@@ -802,7 +792,7 @@ router.get("/:userId", requireAdmin, async (req, res) => {
 
     if (!userDoc.exists) {
       res.status(404).json({
-        error: "Employee not found.",
+        error: "社員が見つかりません。",
       });
       return;
     }
@@ -827,7 +817,7 @@ router.get("/:userId", requireAdmin, async (req, res) => {
     console.error("Employee detail error:", error);
 
     res.status(500).json({
-      error: "Failed to retrieve employee details.",
+      error: "社員情報の取得に失敗しました。",
     });
   }
 });

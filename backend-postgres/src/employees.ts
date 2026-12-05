@@ -160,7 +160,7 @@ router.get("/", requireAdmin, async (_req: Request, res: Response) => {
   } catch (error) {
     console.error("Employee list error:", error);
     res.status(500).json({
-      error: "Failed to retrieve employees.",
+      error: "社員一覧の取得に失敗しました。",
     });
   }
 });
@@ -171,7 +171,7 @@ router.post("/", requireAdmin, async (req: Request, res: Response) => {
 
   if (!input) {
     res.status(400).json({
-      error: "Invalid employee data.",
+      error: "社員情報の入力内容が正しくありません。",
     });
     return;
   }
@@ -180,7 +180,7 @@ router.post("/", requireAdmin, async (req: Request, res: Response) => {
 
   if (!email || !isEmail(email)) {
     res.status(400).json({
-      error: "A valid email address is required.",
+      error: "有効なメールアドレスを入力してください。",
     });
     return;
   }
@@ -206,7 +206,7 @@ router.post("/", requireAdmin, async (req: Request, res: Response) => {
 
       if (linkedAccount.rowCount) {
         res.status(409).json({
-          error: "This Firebase account is already linked.",
+          error: "このFirebaseアカウントは既に別の社員に紐付いています。",
         });
         return;
       }
@@ -295,7 +295,7 @@ router.post("/", requireAdmin, async (req: Request, res: Response) => {
 
     console.error("Employee creation error:", error);
     res.status(500).json({
-      error: "Failed to create employee.",
+      error: "社員の登録に失敗しました。",
     });
   } finally {
     client.release();
@@ -323,7 +323,7 @@ router.post(
 
       if (!employee || isDeleted(employee)) {
         res.status(404).json({
-          error: "Employee not found.",
+          error: "社員が見つかりません。",
         });
         return;
       }
@@ -332,7 +332,7 @@ router.post(
 
       if (!account) {
         res.status(404).json({
-          error: "Linked account not found.",
+          error: "ログインアカウントが登録されていません。",
         });
         return;
       }
@@ -341,7 +341,7 @@ router.post(
 
       if (authUser.passwordHash) {
         res.status(400).json({
-          error: "The account password has already been set.",
+          error: "この社員は既にパスワードを設定しています。",
         });
         return;
       }
@@ -350,7 +350,7 @@ router.post(
 
       if (!email || !isEmail(email)) {
         res.status(400).json({
-          error: "A valid email address is required.",
+          error: "有効なメールアドレスを入力してください。",
         });
         return;
       }
@@ -391,7 +391,7 @@ router.post(
     } catch (error) {
       console.error("Initial email error:", error);
       res.status(500).json({
-        error: "Failed to send initial email.",
+        error: "初回案内メールの送信に失敗しました。",
       });
     }
   }
@@ -404,7 +404,7 @@ router.put("/:userId", requireAdmin, async (req: Request, res: Response) => {
 
   if (!input) {
     res.status(400).json({
-      error: "Invalid employee data.",
+      error: "社員情報の入力内容が正しくありません。",
     });
     return;
   }
@@ -433,7 +433,7 @@ router.put("/:userId", requireAdmin, async (req: Request, res: Response) => {
 
     if (!employee || employee.deleted_at !== null) {
       res.status(404).json({
-        error: "Employee not found.",
+        error: "社員が見つかりません。",
       });
       return;
     }
@@ -443,7 +443,7 @@ router.put("/:userId", requireAdmin, async (req: Request, res: Response) => {
     if (!account) {
       if (!input.enabled && email) {
         res.status(400).json({
-          error: "Email must be blank when disabling an employee without an account.",
+          error: "ログインアカウントのない退職社員にはメールアドレスを設定できません。",
         });
         return;
       }
@@ -481,7 +481,7 @@ router.put("/:userId", requireAdmin, async (req: Request, res: Response) => {
 
       if (!isEmail(email)) {
         res.status(400).json({
-          error: "A valid email address is required.",
+          error: "有効なメールアドレスを入力してください。",
         });
         return;
       }
@@ -500,7 +500,7 @@ router.put("/:userId", requireAdmin, async (req: Request, res: Response) => {
 
         if (linkedAccount.rowCount) {
           res.status(409).json({
-            error: "This Firebase account is already linked.",
+            error: "このFirebaseアカウントは既に別の社員に紐付いています。",
           });
           return;
         }
@@ -575,7 +575,7 @@ router.put("/:userId", requireAdmin, async (req: Request, res: Response) => {
 
     if (!email || !isEmail(email)) {
       res.status(400).json({
-        error: "A valid email address is required.",
+        error: "有効なメールアドレスを入力してください。",
       });
       return;
     }
@@ -586,7 +586,7 @@ router.put("/:userId", requireAdmin, async (req: Request, res: Response) => {
 
     if (emailOwner && emailOwner.uid !== authUser.uid) {
       res.status(409).json({
-        error: "This email address is already in use.",
+        error: "このメールアドレスは既に使用されています。",
       });
       return;
     }
@@ -673,7 +673,7 @@ router.put("/:userId", requireAdmin, async (req: Request, res: Response) => {
 
     console.error("Employee update error:", error);
     res.status(500).json({
-      error: "Failed to update employee.",
+      error: "社員情報の更新に失敗しました。",
     });
   } finally {
     client.release();
@@ -698,7 +698,7 @@ router.delete("/:userId", requireAdmin, async (req: Request, res: Response) => {
 
     if (!employee || employee.deleted_at !== null) {
       res.status(404).json({
-        error: "Employee not found.",
+        error: "社員が見つかりません。",
       });
       return;
     }
@@ -722,7 +722,7 @@ router.delete("/:userId", requireAdmin, async (req: Request, res: Response) => {
   } catch (error) {
     console.error("Employee deletion error:", error);
     res.status(500).json({
-      error: "Failed to delete employee.",
+      error: "社員の削除に失敗しました。",
     });
   }
 });
@@ -760,7 +760,7 @@ router.get("/:userId", requireAdmin, async (req: Request, res: Response) => {
 
     if (result.rowCount === 0) {
       res.status(404).json({
-        error: "Employee not found.",
+        error: "社員が見つかりません。",
       });
       return;
     }
@@ -774,7 +774,7 @@ router.get("/:userId", requireAdmin, async (req: Request, res: Response) => {
   } catch (error) {
     console.error("Employee detail error:", error);
     res.status(500).json({
-      error: "Failed to retrieve employee.",
+      error: "社員情報の取得に失敗しました。",
     });
   }
 });

@@ -1,0 +1,342 @@
+
+/* ========================================
+   社員管理画面
+======================================== */
+
+.employee-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 20px 28px;
+  color: var(--color-text);
+  box-sizing: border-box;
+}
+
+.employee-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 18px 22px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  box-sizing: border-box;
+}
+
+/* ========================================
+   検索・絞り込み・新規登録
+======================================== */
+
+.employee-toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.search-input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 180px;
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.filter-select {
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  box-sizing: border-box;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.branch-select {
+  flex: 0 0 160px;
+  width: 160px;
+  min-width: 160px;
+}
+
+.status-select {
+  flex: 0 0 130px;
+  width: 130px;
+  min-width: 130px;
+}
+
+.search-input:focus,
+.filter-select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgb(57 119 213 / 12%);
+}
+
+/* ========================================
+   新規登録ボタン
+======================================== */
+
+.add-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 18px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.add-button:hover {
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+  box-shadow: 0 3px 8px rgb(57 119 213 / 18%);
+}
+
+/* ========================================
+   一覧テーブル
+======================================== */
+
+.employee-table-wrapper {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.employee-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.employee-table th,
+.employee-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.employee-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #f7f9fc;
+  color: #526174;
+  font-weight: 600;
+}
+
+.employee-table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.employee-table tbody tr:nth-child(even) {
+  background: #fafbfd;
+}
+
+.employee-table tbody tr:hover {
+  background: #f0f5fc;
+}
+
+.employee-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.employee-table tbody tr.retired-row {
+  color: var(--color-muted);
+  background: #f7f8fa;
+}
+
+/* ========================================
+   在籍状態
+======================================== */
+
+.status-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-label.active {
+  background: #e8f6ef;
+  color: #278052;
+}
+
+.status-label.inactive {
+  background: #edf0f4;
+  color: #718096;
+}
+
+/* ========================================
+   メール送信・編集アイコン
+======================================== */
+
+.email-button,
+.edit-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.email-button svg,
+.edit-button svg {
+  display: block;
+}
+
+.email-button:hover,
+.edit-button:hover {
+  background: #edf4ff;
+  color: var(--color-primary-hover);
+}
+
+.email-button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.email-button:focus-visible,
+.edit-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.password-set-label {
+  color: #278052;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ========================================
+   件数・読み込み・エラー・空表示
+======================================== */
+
+.employee-count {
+  flex: 0 0 auto;
+  margin-top: 12px;
+  color: var(--color-muted);
+  font-size: 13px;
+  text-align: right;
+}
+
+.loading-message,
+.empty-message {
+  padding: 28px 24px;
+  color: var(--color-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.error-message {
+  flex: 0 0 auto;
+  margin-bottom: 16px;
+  padding: 13px 16px;
+  border: 1px solid #f2c3c3;
+  border-radius: var(--radius-md);
+  background: #fff5f5;
+  color: #c53030;
+  font-size: 14px;
+}
+
+.success-message {
+  flex: 0 0 auto;
+  margin-bottom: 16px;
+  padding: 13px 16px;
+  border: 1px solid #b9e5ce;
+  border-radius: var(--radius-md);
+  background: #effaf3;
+  color: #26734d;
+  font-size: 14px;
+}
+
+.employee-table th:nth-child(8),
+.employee-table td:nth-child(8) {
+  padding-right: 4px;
+}
+
+.employee-table th:nth-child(9),
+.employee-table td:nth-child(9) {
+  padding-left: 4px;
+}
+
+/* ========================================
+   画面幅が狭い場合
+======================================== */
+
+@media (max-width: 700px) {
+  .employee-page {
+    padding: 12px;
+  }
+
+  .employee-panel {
+    padding: 14px;
+  }
+
+  .employee-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .search-input {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .branch-select {
+    flex: 1 1 150px;
+    width: auto;
+  }
+
+  .status-select {
+    flex: 1 1 130px;
+    width: auto;
+  }
+
+  .add-button {
+    flex: 0 0 auto;
+  }
+
+  .employee-table {
+    min-width: 900px;
+  }
+}

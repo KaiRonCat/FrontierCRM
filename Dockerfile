@@ -1,19 +1,19 @@
-# フロントエンドのビルド
+# フロントエンドのビルド（共通版）
 FROM node:22-bookworm-slim AS frontend-build
 
-WORKDIR /app/frontend
+WORKDIR /app/frontend-common
 
-COPY frontend/package*.json ./
+COPY frontend-common/package*.json ./
 RUN npm ci
 
-COPY frontend/ ./
+COPY frontend-common/ ./
 RUN npm run build
 
 
-# 管理APIのビルド (Firestore版)
+# 管理APIのビルド（Firestore版）
 FROM node:22-bookworm-slim AS api-build
 
-# 共通パッケージ (firebase-auth) のコピーとビルド
+# 共通パッケージ（firebase-auth）のコピーとビルド
 WORKDIR /app/firebase-auth
 COPY firebase-auth/package*.json ./
 RUN npm ci
@@ -38,7 +38,7 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3100
 
-# 共通パッケージ (firebase-auth)
+# 共通パッケージ（firebase-auth）
 COPY --from=api-build /app/firebase-auth ./firebase-auth
 
 # 管理API
@@ -46,12 +46,11 @@ COPY --from=api-build /app/backend-firestore/package*.json ./backend-firestore/
 COPY --from=api-build /app/backend-firestore/node_modules ./backend-firestore/node_modules
 COPY --from=api-build /app/backend-firestore/dist ./backend-firestore/dist
 
-# フロントエンド
-COPY --from=frontend-build /app/frontend/dist ./frontend/dist
+# 共通フロントエンド（今回の変更箇所）
+COPY --from=frontend-build /app/frontend-common/dist ./frontend-common/dist
 
 WORKDIR /app/backend-firestore
 
 EXPOSE 3100
 
 CMD ["node", "dist/index.js"]
-

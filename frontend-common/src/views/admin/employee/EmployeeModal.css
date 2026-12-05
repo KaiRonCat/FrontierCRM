@@ -1,0 +1,376 @@
+
+/* ========================================
+   社員モーダル
+======================================== */
+
+.employee-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(24 39 58 / 42%);
+  backdrop-filter: blur(3px);
+}
+
+/* モーダル本体 */
+.employee-modal {
+  width: min(100%, 640px);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 60px rgb(31 45 61 / 20%);
+}
+
+/* ========================================
+   モーダルヘッダー
+======================================== */
+
+.employee-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 26px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.employee-modal-header h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.employee-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.employee-modal-close:hover {
+  background: #f0f3f7;
+  color: var(--color-text);
+}
+
+.employee-modal-close:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   フォーム
+======================================== */
+
+.employee-modal-form {
+  padding: 26px;
+}
+
+.employee-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.employee-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.employee-form-field input,
+.employee-form-field select {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 10px 13px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 400;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.employee-form-field input:focus,
+.employee-form-field select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgb(57 119 213 / 12%);
+}
+
+.employee-form-field input:disabled,
+.employee-form-field select:disabled {
+  background: #f3f5f8;
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+/* ========================================
+   営業所コンボボックス
+======================================== */
+
+.employee-branch-combobox {
+  position: relative;
+  width: 100%;
+}
+
+.employee-branch-combobox > input {
+  padding-right: 42px;
+}
+
+.employee-branch-toggle {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 42px;
+  padding: 0;
+  border: none;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.employee-branch-toggle:hover {
+  background: #f3f6fa;
+  color: var(--color-text);
+}
+
+.employee-branch-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.employee-branch-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 1100;
+  width: 100%;
+  max-height: 220px;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 5px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 8px 20px rgb(31 45 61 / 16%);
+}
+
+.employee-branch-option {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+}
+
+.employee-branch-option:hover,
+.employee-branch-option[aria-selected="true"] {
+  background: #edf3fb;
+  color: var(--color-primary);
+}
+
+.employee-branch-empty {
+  padding: 12px;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* ========================================
+   モーダル下部
+======================================== */
+
+.employee-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.employee-modal-footer-right {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.employee-footer-spacer {
+  flex: 1;
+}
+
+/* 共通ボタン */
+.employee-save-button,
+.employee-cancel-button,
+.employee-delete-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 92px;
+  min-height: 42px;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+/* 保存 */
+.employee-save-button {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.employee-save-button:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+  box-shadow: 0 3px 8px rgb(57 119 213 / 18%);
+}
+
+/* キャンセル */
+.employee-cancel-button {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: #526174;
+}
+
+.employee-cancel-button:hover:not(:disabled) {
+  background: #f3f6fa;
+  border-color: #cbd5e1;
+}
+
+/* 削除 */
+.employee-delete-button {
+  border: 1px solid #f0cccc;
+  background: #fff;
+  color: var(--color-danger, #dc5252);
+}
+
+.employee-delete-button:hover:not(:disabled) {
+  background: #fff0f0;
+  border-color: #e5a8a8;
+}
+
+/* 無効状態 */
+.employee-save-button:disabled,
+.employee-cancel-button:disabled,
+.employee-delete-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   削除確認
+======================================== */
+
+.employee-delete-confirm {
+  margin-top: 24px;
+  padding: 18px;
+  border: 1px solid #f2c3c3;
+  border-radius: var(--radius-md);
+  background: #fff6f5;
+  color: #8c3030;
+}
+
+.employee-delete-confirm p {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.employee-delete-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* ========================================
+   画面幅が狭い場合
+======================================== */
+
+@media (max-width: 560px) {
+  .employee-modal-overlay {
+    padding: 12px;
+  }
+
+  .employee-modal {
+    max-height: calc(100vh - 24px);
+  }
+
+  .employee-modal-header {
+    padding: 18px;
+  }
+
+  .employee-modal-form {
+    padding: 18px;
+  }
+
+  .employee-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .full-width {
+    grid-column: auto;
+  }
+
+  .employee-modal-footer {
+    flex-wrap: wrap;
+  }
+
+  .employee-modal-footer-right {
+    width: 100%;
+  }
+
+  .employee-modal-footer-right button {
+    flex: 1;
+  }
+}
+
+.employee-delete-button,
+.employee-save-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}

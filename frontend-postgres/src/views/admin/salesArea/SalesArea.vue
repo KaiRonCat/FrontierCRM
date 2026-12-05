@@ -1,4 +1,3 @@
-
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import {
@@ -1054,56 +1053,6 @@ onMounted(async () => {
 
 <template>
   <section class="sales-area-page">
-    <header class="sales-area-header">
-      <div class="sales-area-title">
-        <span class="sales-area-title-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path
-              d="M3 6.5 8.5 4l7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20V6.5Z"
-              stroke="currentColor"
-              stroke-width="1.7"
-              stroke-linejoin="round"
-            />
-            <path
-              d="M8.5 4v13.5M15.5 6.5V20"
-              stroke="currentColor"
-              stroke-width="1.7"
-            />
-          </svg>
-        </span>
-
-        <div>
-          <h1>営業エリア管理</h1>
-          <p>都道府県・営業エリア・区市町村・地区・担当者を管理します。</p>
-        </div>
-      </div>
-
-      <button
-        class="refresh-button"
-        type="button"
-        :disabled="loading"
-        @click="loadData"
-      >
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path
-            d="M20 7v5h-5M4 17v-5h5"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-          <path
-            d="M5.6 9a7 7 0 0 1 11.7-2L20 12M4 12l2.7 5a7 7 0 0 0 11.7-2"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-        再読み込み
-      </button>
-    </header>
-
     <div v-if="errorMessage" class="sales-area-error">
       {{ errorMessage }}
     </div>
@@ -1133,13 +1082,8 @@ onMounted(async () => {
     />
 
     <!-- 営業エリア・市町村の2カラム表示 -->
-    <div
-      class="sales-area-columns"
-      :style="{
-        gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)'
-      }"
-    >
-      <!-- 営業エリア一覧 -->
+    <div class="sales-area-columns">
+      <!-- 営業エリア一覧：内部スクロールなし -->
       <AreaList
         :areas="filteredAreas"
         :selected-area-id="selectedAreaId"

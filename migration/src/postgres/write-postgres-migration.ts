@@ -1,7 +1,8 @@
-
 import type { PoolClient } from "pg";
 import { postgres } from "../postgres.js";
 import { prepareMigrationData } from "../migration/prepare-migration-data.js";
+import { convertOfficeNotices } from "../migration/convert-office-notices.js";
+import { customerDb, salesDb, mappingDb } from "../database.js";
 
 type MigrationData = Awaited<ReturnType<typeof prepareMigrationData>>;
 type Row = Record<string, unknown>;
@@ -490,6 +491,35 @@ async function writeVisits(
   );
 }
 
+// 営業所別・営業全体の連絡事項を登録する
+async function writeOfficeNotices(
+  client: PoolClient,
+  notices: Awaited<ReturnType<typeof convertOfficeNotices>>
+): Promise<void> {
+  if (notices.length === 0) {
+    throw new Error("移行元の連絡事項が0件です。");
+  }
+
+  await client.query("DELETE FROM system.office_notices");
+
+  const rows = notices.map((item) => [
+    item.office,
+    item.text,
+    new Date(),
+  ]);
+
+  await insertMany(
+    client,
+    "system.office_notices",
+    [
+      "office",
+      "text",
+      "created_at",
+    ],
+    rows
+  );
+}
+
 async function resetIdentitySequences(
   client: PoolClient
 ): Promise<void> {
@@ -521,6 +551,28 @@ export async function writePostgresMigration(): Promise<void> {
   let transactionStarted = false;
 
   try {
+    // 旧MySQLから最新の連絡事項を取得
+    const notices = await convertOfficeNotices();
+
+    // 連絡事項だけを移行する場合
+    if (process.argv.includes("--notices-only")) {
+      await client.query("BEGIN");
+      transactionStarted = true;
+
+      console.log("\n===== office_notices 登録 =====");
+
+      await writeOfficeNotices(client, notices);
+
+      await client.query("COMMIT");
+      transactionStarted = false;
+
+      console.log(`連絡事項: ${notices.length} 件`);
+      console.log("連絡事項の移行が完了しました。");
+
+      return;
+    }
+
+    // 通常の一括移行
     console.log("移行データの準備を開始します。");
 
     const data = await prepareMigrationData();
@@ -590,6 +642,9 @@ export async function writePostgresMigration(): Promise<void> {
     console.log("\n===== visit_history 登録 =====");
     await writeVisits(client, data, employeeIds);
 
+    console.log("\n===== office_notices 登録 =====");
+    await writeOfficeNotices(client, notices);
+
     await resetIdentitySequences(client);
 
     await client.query(`
@@ -606,6 +661,7 @@ export async function writePostgresMigration(): Promise<void> {
     console.log(`担当者: ${data.contacts.length} 件`);
     console.log(`納品情報: ${data.deliveries.length} 件`);
     console.log(`訪問履歴: ${data.visits.length} 件`);
+    console.log(`連絡事項: ${notices.length} 件`);
     console.log(`未照合社員: ${data.unresolvedUsers.length} 件`);
   } catch (error) {
     if (transactionStarted) {
@@ -616,7 +672,13 @@ export async function writePostgresMigration(): Promise<void> {
     throw error;
   } finally {
     client.release();
-    await postgres.end();
+
+    await Promise.all([
+      postgres.end(),
+      customerDb.end(),
+      salesDb.end(),
+      mappingDb.end(),
+    ]);
   }
 }
 
