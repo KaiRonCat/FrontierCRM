@@ -1,469 +1,680 @@
+/* ========================================
+   営業エリア管理
+======================================== */
 
 .sales-area-page {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
+  width: 100%;
   min-width: 0;
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
   box-sizing: border-box;
-  padding: 28px;
-  color: var(--color-text);
-  font-size: 15px;
+  color: var(--color-text, #253247);
+  font-size: 17px;
 }
 
-/* 2列レイアウト */
+.sales-prefecture-wrapper {
+  margin-bottom: 14px;
+}
+
+/* ========================================
+   3カラム構成
+======================================== */
+
 .sales-area-columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 18px;
+  grid-template-columns:
+    minmax(0, 1.65fr)
+    minmax(0, 1.05fr)
+    minmax(0, 1fr);
   align-items: start;
-  min-width: 0;
-}
-
-/* 各列：内部スクロールを設けず、内容に合わせて下へ伸ばす */
-.area-column {
-  min-width: 0;
-  padding: 22px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  box-sizing: border-box;
-}
-
-/* 各列の見出し */
-.column-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
   gap: 12px;
-  padding-bottom: 14px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid var(--color-border);
+  width: 100%;
+  min-width: 0;
 }
 
-.column-heading-title {
+.sales-area-page .area-column {
+  min-width: 0;
+  padding: 14px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border, #dce3eb);
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-surface, #fff);
+}
+
+/* ========================================
+   カラム見出し
+======================================== */
+
+.sales-area-page .column-heading {
   display: flex;
   align-items: center;
-  gap: 9px;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border, #dce3eb);
 }
 
-.column-heading h2 {
+.sales-area-page .column-heading-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sales-area-page .column-heading h2 {
   margin: 0;
-  color: var(--color-text);
   font-size: 17px;
   font-weight: 650;
+  white-space: nowrap;
 }
 
-.column-heading > span {
-  color: var(--color-muted);
+.sales-area-page .column-heading > span {
   font-size: 13px;
+  color: var(--color-muted, #64748b);
 }
 
-.section-icon {
+.sales-area-page .section-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   width: 30px;
   height: 30px;
-  border-radius: var(--radius-sm);
+  border-radius: 6px;
   background: #eef4fc;
-  color: var(--color-primary);
+  color: var(--color-primary, #3977d5);
 }
 
-.section-icon svg {
-  width: 18px;
-  height: 18px;
-}
+/* ========================================
+   入力欄
+======================================== */
 
-/* 入力欄共通 */
 .sales-area-page input:not([type="checkbox"]),
 .sales-area-page select {
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 9px;
   box-sizing: border-box;
-  min-height: 40px;
-  padding: 8px 11px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  font-size: 14px;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  border: 1px solid var(--color-border, #dce3eb);
+  border-radius: 6px;
+  background: var(--color-surface, #fff);
+  color: var(--color-text, #253247);
+  font-family: inherit;
+  font-size: 17px;
 }
 
 .sales-area-page input:not([type="checkbox"]):focus,
 .sales-area-page select:focus {
   outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgb(57 119 213 / 12%);
+  border-color: var(--color-primary, #3977d5);
+  box-shadow: 0 0 0 2px rgb(57 119 213 / 12%);
 }
 
-.sales-area-page button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
+/* ========================================
+   共通ボタン
+======================================== */
 
-/* 区・市町村の上下セクション */
-.city-section {
-  margin-top: 16px;
-}
-
-.city-section-title {
-  margin: 0 0 10px;
-  padding-bottom: 9px;
-  border-bottom: 1px solid var(--color-border);
-  color: #526174;
-  font-size: 14px;
-  font-weight: 650;
-}
-
-.lower-city-section {
-  margin-top: 26px;
-  padding-top: 18px;
-  border-top: 1px solid var(--color-border);
-}
-
-/* 区・市町村一覧 */
-.city-tree-item {
-  min-width: 0;
-  margin-bottom: 6px;
-}
-
-.city-row {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
-  padding: 8px 7px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  transition: background-color 0.15s, border-color 0.15s;
-}
-
-.city-row:hover {
-  background: #f8fafd;
-}
-
-.city-row.chosen {
-  border-color: #d7e6fa;
-  background: #eef5ff;
-}
-
-.city-row.dragging {
-  opacity: 0.4;
-  background: #e5edf6;
-}
-
-.city-drag-handle {
+.sales-area-page .sales-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
+  gap: 5px;
   flex-shrink: 0;
-  color: #9aa6b5;
-  font-size: 19px;
-  cursor: grab;
-  user-select: none;
-}
-
-.city-drag-handle:active {
-  cursor: grabbing;
-}
-
-.city-name {
-  flex: 1;
-  min-width: 50px;
-  padding: 5px 3px;
-  border: 0;
-  border-radius: 5px;
-  background: transparent;
-  color: #34465a;
-  text-align: left;
+  min-height: 34px;
+  padding: 6px 11px;
+  border: 1px solid var(--color-border, #dce3eb);
+  border-radius: 6px;
+  background: var(--color-surface, #fff);
+  color: var(--color-text, #253247);
+  font-family: inherit;
   font-size: 14px;
-  cursor: pointer;
-  overflow-wrap: anywhere;
-}
-
-.city-name:hover {
-  color: var(--color-primary);
-}
-
-/* 子のインデント */
-.child-row {
-  padding-left: 24px;
-}
-
-.child-toggle-spacer {
-  display: inline-block;
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-}
-
-/* 地区表示・追加の＋／－ボタン */
-.child-toggle-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
-  padding: 0;
-  border: 1px solid #d5dfeb;
-  border-radius: var(--radius-sm);
-  background: #f7f9fc;
-  color: var(--color-primary);
-  font-size: 19px;
-  line-height: 1;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.child-toggle-button:hover {
-  border-color: #a9c5e7;
-  background: #eaf2fb;
+.sales-area-page .sales-button:hover:not(:disabled) {
+  background: #f1f5f9;
 }
 
-.child-toggle-button.has-children {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
+.sales-area-page .primary-button {
+  width: auto;
+  margin: 0;
+  border-color: var(--color-primary, #3977d5);
+  background: var(--color-primary, #3977d5);
   color: #fff;
 }
 
-.child-toggle-button.has-children:hover {
-  background: var(--color-primary-hover);
+.sales-area-page .primary-button:hover:not(:disabled) {
+  background: var(--color-primary-hover, #2863ba);
 }
 
-/* 選択・解除ボタン */
-.city-action-button {
+.sales-area-page .sales-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  min-width: 58px;
-  min-height: 32px;
-  padding: 5px 10px;
-  border: 1px solid #cbd9e9;
-  border-radius: var(--radius-sm);
-  background: #f5f8fc;
-  color: #326ba9;
-  font-size: 13px;
-  font-weight: 600;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--color-muted, #64748b);
   cursor: pointer;
 }
 
-.city-action-button:hover:not(:disabled) {
-  background: #e8f1fb;
+.sales-area-page .sales-icon-button:hover:not(:disabled) {
+  background: #eaf0f8;
+  color: var(--color-primary, #3977d5);
 }
 
-.city-action-button:disabled {
-  opacity: 0.45;
+.sales-area-page .danger-button {
+  color: #dc2626;
 }
 
-/* 行ごとの担当者選択 */
-.city-staff-select {
-  width: 150px;
-  min-width: 110px;
-  max-width: 180px;
-  flex: 0 1 150px;
-  min-height: 34px !important;
-  padding: 5px 7px !important;
-  font-size: 13px !important;
+.sales-area-page .danger-button:hover:not(:disabled) {
+  background: #fee2e2;
+  color: #b91c1c;
 }
 
-/* 子の削除ボタン */
-.city-delete-button {
-  flex-shrink: 0;
-  min-height: 32px;
-  min-width: 52px;
-  padding: 5px 9px;
-  border: 1px solid #efcaca;
-  border-radius: var(--radius-sm);
-  background: #fff7f7;
-  color: #c34b4b;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.city-delete-button:hover:not(:disabled) {
-  border-color: #e4aaaa;
-  background: #ffeded;
-}
-
-/* 有効・無効スイッチ */
-.toggle-switch {
-  position: relative;
-  display: inline-block;
-  width: 42px;
-  height: 24px;
-  flex-shrink: 0;
-}
-
-.toggle-switch input {
-  width: 0;
-  height: 0;
-  opacity: 0;
-}
-
-.toggle-slider {
-  position: absolute;
-  inset: 0;
-  border-radius: 24px;
-  background: #c8d0da;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.toggle-slider::before {
-  position: absolute;
-  bottom: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: white;
-  content: "";
-  transition: transform 0.2s ease;
-}
-
-.toggle-switch input:checked + .toggle-slider {
-  background: var(--color-primary);
-}
-
-.toggle-switch input:checked + .toggle-slider::before {
-  transform: translateX(18px);
-}
-
-.toggle-switch input:focus-visible + .toggle-slider {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
-.toggle-switch input:disabled + .toggle-slider {
+.sales-area-page button:disabled,
+.sales-area-page select:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
-/* 地区名の入力欄 */
-.child-input-row {
-  display: flex;
+/* ========================================
+   市町村一覧
+======================================== */
+
+.sales-area-page .city-list-heading {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 0.85fr)
+    104px;
   align-items: center;
-  gap: 8px;
-  padding: 9px 8px 12px 38px;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 6px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--color-border, #dce3eb);
+  background: var(--color-bg, #f3f4f6);
+  color: var(--color-muted, #64748b);
+  font-size: 13px;
+  font-weight: 600;
 }
 
-.child-input-row input {
-  flex: 1;
+.sales-area-page .city-list-heading > span:last-child {
+  text-align: center;
+}
+
+.sales-area-page .city-list {
+  min-width: 0;
+  max-height: calc(100dvh - 330px);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.sales-area-page .city-tree-item {
   min-width: 0;
 }
 
-.child-input-row button {
+.sales-area-page .city-row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 0.85fr)
+    104px;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 4px 6px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+  transition: background-color 0.15s;
+}
+
+.sales-area-page .city-row:hover {
+  background: #f8fafc;
+}
+
+.sales-area-page .city-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sales-area-page .city-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.sales-area-page .expand-button {
+  width: 23px;
+  height: 25px;
+  color: var(--color-primary, #3977d5);
+}
+
+.sales-area-page .city-area-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-muted, #64748b);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.sales-area-page .city-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+}
+
+/* ========================================
+   振分チェック
+======================================== */
+
+.sales-area-page .city-check-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  min-height: 38px;
-  padding: 7px 15px;
-  border: 1px solid var(--color-primary);
-  border-radius: var(--radius-md);
-  background: var(--color-primary);
-  color: white;
-  font-size: 14px;
-  font-weight: 600;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #b7c3d1;
+  border-radius: 5px;
+  background: var(--color-surface, #fff);
+  color: #fff;
   cursor: pointer;
 }
 
-.child-input-row button:hover:not(:disabled) {
-  background: var(--color-primary-hover);
+.sales-area-page .city-check-button.checked {
+  border-color: var(--color-primary, #3977d5);
+  background: var(--color-primary, #3977d5);
 }
 
-.city-area-caption {
-  display: block;
-  padding: 0 5px 5px 40px;
-  color: var(--color-muted);
+.sales-area-page .city-selected {
+  background: #edf5ff;
+}
+
+.sales-area-page .city-selected:hover {
+  background: #e3efff;
+}
+
+.sales-area-page .assigned-other,
+.sales-area-page .assigned-other:hover {
+  background: #f1f3f5;
+  color: #9ca3af;
+}
+
+.sales-area-page .assigned-other .city-area-name {
+  color: #87919e;
+}
+
+.sales-area-page .city-disabled {
+  color: #9ca3af;
+}
+
+.sales-area-page .split-parent .city-name {
+  font-weight: 600;
+}
+
+.sales-area-page .split-parent .city-area-name {
+  color: #94a3b8;
+}
+
+/* ========================================
+   独自地区
+======================================== */
+
+.sales-area-page .city-children {
+  background: #fafbfd;
+}
+
+.sales-area-page .child-row {
+  min-height: 40px;
+}
+
+.sales-area-page .child-indent {
+  flex-shrink: 0;
+  width: 16px;
+  height: 13px;
+  margin-left: 9px;
+  border-left: 1px solid #b8c4d1;
+  border-bottom: 1px solid #b8c4d1;
+}
+
+.sales-area-page .child-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 6px 8px 27px;
+}
+
+.sales-area-page .child-input-row input {
+  flex: 1;
+  width: 0;
+}
+
+.sales-area-page .add-child-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 5px 0 7px 27px;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--color-primary, #3977d5);
+  font-family: inherit;
   font-size: 13px;
+  cursor: pointer;
 }
 
-/* 未所属・他エリア所属 */
-.unassigned-row {
+.sales-area-page .add-child-button:hover:not(:disabled) {
+  background: #eaf2ff;
+}
+
+/* ========================================
+   営業エリア一覧
+======================================== */
+
+.sales-area-page .area-edit-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.sales-area-page .area-edit-form input {
+  flex: 1;
+  width: 0;
+}
+
+.sales-area-page .area-list {
+  min-width: 0;
+  max-height: calc(100dvh - 450px);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.sales-area-page .sales-area-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 42px;
+  padding: 4px 5px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-bottom-color: var(--color-border, #e5e7eb);
+  border-radius: 5px;
+}
+
+.sales-area-page .sales-area-row:hover {
+  background: #f8fafc;
+}
+
+.sales-area-page .area-selected {
+  border-color: #cbdff9;
+  background: #edf5ff;
+}
+
+.sales-area-page .area-selected:hover {
+  background: #e3efff;
+}
+
+.sales-area-page .area-disabled {
+  color: #9ca3af;
+}
+
+.sales-area-page .area-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 17px;
+  color: #94a3b8;
+  cursor: grab;
+}
+
+.sales-area-page .area-drag-handle:active {
+  cursor: grabbing;
+}
+
+.sales-area-page .sales-area-row.dragging {
+  opacity: 0.4;
+}
+
+.sales-area-page .area-name-button {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 17px;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.sales-area-page .area-city-count {
+  flex-shrink: 0;
+  min-width: 20px;
+  color: var(--color-muted, #64748b);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ========================================
+   振分ボタン
+======================================== */
+
+.sales-area-page .assignment-panel {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border, #dce3eb);
+}
+
+.sales-area-page .assignment-count {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 9px 0;
-  border-bottom: 1px solid #f0f2f5;
-  font-size: 14px;
+  margin-bottom: 9px;
+  font-size: 13px;
+  color: var(--color-muted, #64748b);
 }
 
-.unassigned-row > span,
-.unassigned-row > div {
-  min-width: 0;
-  flex: 1;
-  overflow-wrap: anywhere;
+.sales-area-page .assignment-count strong {
+  color: var(--color-text, #253247);
+  font-size: 17px;
 }
 
-.unassigned-row small {
-  display: block;
-  margin-top: 3px;
-  color: var(--color-muted);
-  font-size: 12px;
+.sales-area-page .assignment-button {
+  width: 100%;
+  min-height: 38px;
+  border-color: #16834b;
+  background: #16834b;
+  color: #fff;
+  font-size: 16px;
 }
 
-.unassigned-row button {
-  flex-shrink: 0;
-  padding: 5px 9px;
-  border: 1px solid #cbd9e9;
-  border-radius: var(--radius-sm);
-  background: #f5f8fc;
-  color: #326ba9;
+.sales-area-page .assignment-button:hover:not(:disabled) {
+  background: #116c3d;
+}
+
+.sales-area-page .assignment-pending {
+  margin: 8px 0 0;
+  color: #b45309;
+  font-size: 13px;
+}
+
+/* ========================================
+   担当者一覧
+======================================== */
+
+.sales-area-page .all-staff-option {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  margin-bottom: 8px;
+  color: var(--color-muted, #64748b);
   font-size: 13px;
   cursor: pointer;
 }
 
-.primary-button {
-  width: 100%;
-  margin-top: 9px;
-  border: 1px solid var(--color-primary);
-  border-radius: var(--radius-md);
-  padding: 9px 14px;
-  background: var(--color-primary);
-  color: white;
-  font-size: 14px;
-  font-weight: 600;
+.sales-area-page .all-staff-option input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--color-primary, #3977d5);
+}
+
+.sales-area-page .staff-list {
+  min-width: 0;
+  max-height: calc(100dvh - 370px);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.sales-area-page .area-staff-row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(85px, 0.9fr);
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 4px 5px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-bottom-color: var(--color-border, #e5e7eb);
+  border-radius: 5px;
+}
+
+.sales-area-page .area-staff-row.area-selected {
+  border-color: #cbdff9;
+}
+
+.sales-area-page .staff-area-name {
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 15px;
+  text-align: left;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 
-.primary-button:hover:not(:disabled) {
-  background: var(--color-primary-hover);
+.sales-area-page .area-staff-row select {
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 6px;
+  font-size: 15px;
 }
 
-.form-description {
-  color: var(--color-muted);
-  font-size: 14px;
-  line-height: 1.6;
+/* ========================================
+   共通トグルスイッチ
+======================================== */
+
+.sales-area-page .toggle-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 20px;
+  cursor: pointer;
 }
 
-/* エラー・読み込み */
-.sales-area-error {
-  padding: 13px 16px;
-  margin-bottom: 16px;
-  border: 1px solid #f2c3c3;
-  border-radius: var(--radius-md);
+.sales-area-page .toggle-switch input {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sales-area-page .toggle-slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: #cbd5e1;
+  pointer-events: none;
+  transition: background-color 0.15s;
+}
+
+.sales-area-page .toggle-slider::before {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  content: "";
+  transition: transform 0.15s;
+}
+
+.sales-area-page .toggle-switch input:checked + .toggle-slider {
+  background: #22a06b;
+}
+
+.sales-area-page .toggle-switch input:checked + .toggle-slider::before {
+  transform: translateX(14px);
+}
+
+.sales-area-page .toggle-switch input:disabled + .toggle-slider {
+  opacity: 0.45;
+}
+
+.sales-area-page .toggle-switch input:focus-visible + .toggle-slider {
+  outline: 2px solid var(--color-primary, #3977d5);
+  outline-offset: 2px;
+}
+
+/* ========================================
+   エラー・読み込み
+======================================== */
+
+.sales-area-page .sales-area-error {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
   background: #fff5f5;
-  color: #c53030;
+  color: #b91c1c;
   font-size: 14px;
 }
 
-.sales-area-loading {
+.sales-area-page .sales-area-loading {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 14px 4px;
-  color: var(--color-muted);
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--color-muted, #64748b);
   font-size: 14px;
 }
 
-.loading-spinner {
+.sales-area-page .loading-spinner {
   width: 16px;
   height: 16px;
   border: 2px solid #dce5f0;
-  border-top-color: var(--color-primary);
+  border-top-color: var(--color-primary, #3977d5);
   border-radius: 50%;
   animation: sales-area-spin 0.8s linear infinite;
 }
@@ -474,120 +685,60 @@
   }
 }
 
-.empty-message {
-  padding: 16px 10px;
-  color: var(--color-muted);
+.sales-area-page .empty-message {
+  padding: 14px 8px;
+  color: var(--color-muted, #64748b);
   font-size: 14px;
-  line-height: 1.6;
   text-align: center;
 }
 
-/* 従来のフォーム用 */
-.column-form {
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--color-border);
+/* ========================================
+   レスポンシブ
+======================================== */
+
+@media (max-width: 1250px) {
+  .sales-area-columns {
+    grid-template-columns:
+      minmax(0, 1.5fr)
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .sales-area-page .area-column {
+    padding: 10px;
+  }
+
+  .sales-area-page .city-name,
+  .sales-area-page .area-name-button {
+    font-size: 15px;
+  }
 }
 
-.column-form h3 {
-  margin: 0 0 10px;
-  font-size: 15px;
-}
-
-.column-form input {
-  width: 100%;
-  margin-bottom: 8px;
-}
-
-.column-form > button {
-  width: 100%;
-}
-
-/* 列幅調整用の仕切り */
-.column-resizer {
-  width: 10px;
-  min-height: 430px;
-  align-self: stretch;
-  border-radius: 5px;
-  background: #e8edf3;
-  cursor: col-resize;
-  touch-action: none;
-  transition: background 0.15s ease;
-}
-
-.column-resizer:hover {
-  background: #8eb5df;
-}
-
-.column-resizer:active {
-  background: #397bc0;
-}
-
-/* 画面幅が狭い場合 */
 @media (max-width: 1000px) {
   .sales-area-columns {
-    gap: 12px;
+    grid-template-columns:
+      minmax(0, 1.3fr)
+      minmax(0, 1fr);
   }
 
-  .area-column {
-    padding: 15px;
+  .sales-area-page .staff-column {
+    grid-column: 2;
   }
 
-  .city-row {
-    gap: 5px;
-  }
-
-  .city-staff-select {
-    width: 125px;
-    min-width: 95px;
-    flex-basis: 125px;
+  .sales-area-page .city-column {
+    grid-row: span 2;
   }
 }
 
 @media (max-width: 700px) {
-  .sales-area-page {
-    padding: 16px;
-  }
-
   .sales-area-columns {
-    display: flex;
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .area-column {
-    width: 100%;
-    box-sizing: border-box;
+  .sales-area-page .city-column,
+  .sales-area-page .staff-column {
+    grid-column: auto;
+    grid-row: auto;
   }
-
-  .column-resizer {
-    display: none;
-  }
-
-  .city-row {
-    flex-wrap: wrap;
-  }
-
-  .city-name {
-    flex-basis: calc(100% - 90px);
-  }
-
-  .city-staff-select {
-    flex: 1 1 130px;
-    max-width: none;
-  }
-
-  .child-input-row {
-    padding-left: 8px;
-  }
-}
-
-/* ボタンのアイコンと文字の配置 */
-.city-action-button,
-.city-delete-button,
-.child-input-row button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  white-space: nowrap;
 }

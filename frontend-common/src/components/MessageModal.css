@@ -1,0 +1,355 @@
+/* モーダルの背景 */
+
+.message-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 11000;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background: rgba(0, 0, 0, 0.4);
+
+  box-sizing: border-box;
+}
+
+/* モーダル本体 */
+
+.message-modal {
+  width: 540px;
+  max-width: 100%;
+  max-height: 90vh;
+
+  overflow-y: auto;
+
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: 10px;
+
+  background: var(--color-surface, #ffffff);
+  color: var(--color-text, #333333);
+
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+
+  font-size: 17px;
+
+  box-sizing: border-box;
+}
+
+/* ヘッダー */
+
+.message-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  padding: 18px 20px;
+
+  border-bottom: 1px solid var(--color-border, #d1d5db);
+}
+
+/* タイトル */
+
+.message-modal-title {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  min-width: 0;
+}
+
+.message-modal-title h2 {
+  margin: 0;
+
+  font-size: 18px;
+  font-weight: 600;
+
+  overflow-wrap: anywhere;
+}
+
+/* アイコン共通 */
+
+.message-modal-icon {
+  flex-shrink: 0;
+}
+
+/* 情報アイコン：青色 */
+
+.message-modal--info .message-modal-icon {
+  color: #2563eb;
+}
+
+/* 警告アイコン：オレンジ色 */
+
+.message-modal--warning .message-modal-icon {
+  color: #d97706;
+}
+
+/* エラーアイコン：赤色 */
+
+.message-modal--error .message-modal-icon {
+  color: #dc2626;
+}
+
+/* 確認アイコン：青色 */
+
+.message-modal--confirm .message-modal-icon {
+  color: #2563eb;
+}
+
+/* 変更破棄・削除確認アイコン */
+
+.message-modal--danger .message-modal-icon {
+  color: #d97706;
+}
+
+/* 閉じるボタン */
+
+.message-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 32px;
+  height: 32px;
+
+  padding: 0;
+
+  border: none;
+  border-radius: 4px;
+
+  background: transparent;
+  color: var(--color-muted, #6b7280);
+
+  cursor: pointer;
+}
+
+.message-modal-close:hover {
+  background: var(--color-bg, #f3f4f6);
+  color: var(--color-text, #333333);
+}
+
+/* 本文エリア */
+
+.message-modal-body {
+  display: flex;
+  flex-direction: column;
+
+  gap: 18px;
+
+  padding: 24px 20px;
+
+  line-height: 1.7;
+}
+
+/* メインメッセージ */
+
+.message-modal-message {
+  margin: 0;
+
+  font-size: 17px;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 詳細情報 */
+
+.message-modal-details {
+  display: flex;
+  flex-direction: column;
+
+  margin: 0;
+  padding: 8px 16px;
+
+  border: 1px solid var(--color-border, #d1d5db);
+  border-radius: 6px;
+
+  background: var(--color-bg, #f3f4f6);
+}
+
+/* 詳細情報の各行 */
+
+.message-modal-detail-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+
+  gap: 16px;
+
+  padding: 8px 0;
+
+  border-bottom: 1px solid var(--color-border, #d1d5db);
+}
+
+.message-modal-detail-row:last-child {
+  border-bottom: none;
+}
+
+.message-modal-detail-row dt {
+  min-width: 0;
+
+  margin: 0;
+
+  font-size: 17px;
+
+  overflow-wrap: anywhere;
+}
+
+.message-modal-detail-row dd {
+  flex-shrink: 0;
+
+  margin: 0;
+
+  font-size: 17px;
+  font-weight: 600;
+
+  text-align: right;
+
+  overflow-wrap: anywhere;
+
+  font-variant-numeric: tabular-nums;
+}
+
+/* 未保存などの警告表示 */
+
+.message-modal--danger .message-modal-detail-row dd {
+  color: #dc2626;
+}
+
+/* 補足説明 */
+
+.message-modal-description {
+  margin: 0;
+
+  font-size: 17px;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* フッター */
+
+.message-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  padding: 16px 20px;
+
+  border-top: 1px solid var(--color-border, #d1d5db);
+}
+
+/* 操作ボタン共通 */
+
+.message-modal-footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-width: 100px;
+  min-height: 38px;
+
+  padding: 8px 20px;
+
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 5px);
+
+  font-family: inherit;
+  font-size: 17px;
+  line-height: 1.4;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  box-sizing: border-box;
+}
+
+/* OK・確認ボタン：青色 */
+
+.message-modal-confirm {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.message-modal-confirm:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+/* 変更破棄・削除確認ボタン：赤色 */
+
+.message-modal--danger .message-modal-confirm {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
+}
+
+.message-modal--danger .message-modal-confirm:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+/* キャンセルボタン：黄色 */
+
+.message-modal-cancel {
+  background: #facc15;
+  border-color: #eab308;
+  color: #333333;
+}
+
+.message-modal-cancel:hover {
+  background: #eab308;
+}
+
+/* キーボード操作時のフォーカス */
+
+.message-modal button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+/* スマートフォン */
+
+@media (max-width: 600px) {
+  .message-modal-overlay {
+    padding: 12px;
+  }
+
+  .message-modal-header,
+  .message-modal-body,
+  .message-modal-footer {
+    padding: 16px;
+  }
+
+  .message-modal-details {
+    padding: 8px 12px;
+  }
+
+  .message-modal-detail-row {
+    gap: 8px;
+  }
+
+  .message-modal-footer button {
+    min-width: 90px;
+    max-width: 100%;
+
+    padding: 8px 16px;
+
+    white-space: normal;
+  }
+}

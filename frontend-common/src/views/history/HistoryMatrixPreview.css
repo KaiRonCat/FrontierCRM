@@ -1,0 +1,82 @@
+.history-matrix-preview {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  cursor: pointer;
+
+  --history-list-sales-bg: #fffefa;
+  --history-list-customer-bg: #f8fcff;
+}
+
+.history-matrix-preview .history-matrix-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+}
+
+.history-matrix-preview .history-matrix-table {
+  font-size: 12px;
+}
+
+.history-matrix-preview .history-matrix-table th,
+.history-matrix-preview .history-matrix-table td {
+  min-width: 29px;
+}
+
+.history-matrix-preview .history-matrix-table thead th {
+  height: 36px;
+  padding: 2px;
+}
+
+.history-matrix-preview .history-matrix-weekday {
+  font-size: 11px;
+}
+
+.history-matrix-preview .history-matrix-table
+.history-matrix-staff-heading,
+.history-matrix-preview .history-matrix-table
+.history-matrix-staff {
+  min-width: 65px;
+  width: 65px;
+  padding: 3px 5px;
+}
+
+.history-matrix-preview .history-matrix-sales td,
+.history-matrix-preview .history-matrix-customer td {
+  height: 19px;
+}
+
+.history-matrix-preview .history-matrix-count {
+  min-height: 19px;
+  padding: 1px 3px;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.history-matrix-preview .history-matrix-table
+.history-matrix-total-heading,
+.history-matrix-preview .history-matrix-table
+.history-matrix-total {
+  min-width: 40px;
+  width: 40px;
+}
+
+.history-matrix-preview-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  padding: 15px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.history-matrix-preview-message.is-error {
+  color: #c0392b;
+}

@@ -1,9 +1,10 @@
-
 .widget-board {
   position: relative;
+  flex: 0 0 auto;
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
+  overflow: visible;
 }
 
 .widget-window {
@@ -18,11 +19,14 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
+  cursor: default;
 }
 
 .widget-window-pinned {
   box-shadow: var(--shadow-menu);
 }
+
+/* タイトルバー */
 
 .widget-header {
   display: flex;
@@ -37,6 +41,7 @@
   border-bottom: 1px solid var(--color-border);
   cursor: grab;
   user-select: none;
+  touch-action: none;
 }
 
 .widget-header:active {
@@ -60,12 +65,17 @@
   flex: 0 0 auto;
   align-items: center;
   gap: 2px;
+  cursor: default;
 }
+
+/* 操作ボタン */
 
 .widget-action-button,
 .widget-button-settings,
-.widget-button-pin {
+.widget-button-pin,
+.widget-button-drag {
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   width: 30px;
@@ -80,7 +90,9 @@
 }
 
 .widget-action-button:hover,
-.widget-button-settings:hover {
+.widget-button-settings:hover,
+.widget-button-pin:hover,
+.widget-button-drag:hover {
   color: var(--color-primary);
   background: var(--color-bg);
 }
@@ -90,14 +102,10 @@
   color: var(--widget-accent, var(--color-primary));
 }
 
-.widget-pin-button.is-active svg,
-.widget-button-pin svg {
-  fill: currentColor;
-}
-
 .widget-action-button svg,
 .widget-button-settings svg,
-.widget-button-pin svg {
+.widget-button-pin svg,
+.widget-button-drag svg {
   display: block;
   width: 17px;
   height: 17px;
@@ -107,6 +115,13 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+.widget-pin-button.is-active svg,
+.widget-button-pin svg {
+  fill: currentColor;
+}
+
+/* ウィジェット表示領域 */
 
 .widget-window-content {
   position: relative;
@@ -120,6 +135,7 @@
   box-sizing: border-box;
   color: var(--color-text);
   background: var(--color-surface);
+  cursor: default;
 }
 
 .widget-window-content > * {
@@ -128,19 +144,51 @@
   box-sizing: border-box;
 }
 
+/* 会社検索サムネイル */
+
+.widget-window-company-search .widget-window-content,
+.widget-window-company-search .widget-window-content * {
+  cursor: default;
+}
+
+.widget-window-company-search .dashboard-company-preview {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  cursor: default;
+}
+
+/* 外部サイト */
+
 .widget-iframe {
   display: block;
   flex: 1 1 auto;
   width: 100%;
+  height: 100%;
   min-width: 0;
-  min-height: 100%;
+  min-height: 0;
   box-sizing: border-box;
   border: 0;
   background: var(--color-surface);
+  pointer-events: none;
+}
+
+.widget-iframe-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: transparent;
+  cursor: default;
 }
 
 .widget-empty-message {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   justify-content: center;
   width: 100%;
@@ -151,11 +199,14 @@
   text-align: center;
 }
 
+/* iframe読み込み警告 */
+
 .widget-iframe-warning {
   position: absolute;
   right: var(--space-3);
   bottom: var(--space-3);
   left: var(--space-3);
+  z-index: 2;
   padding: var(--space-3);
   box-sizing: border-box;
   color: var(--color-text);
@@ -189,11 +240,13 @@
   background: var(--color-primary-hover);
 }
 
+/* サイズ変更ハンドル */
+
 .widget-resize-handle {
   position: absolute;
   right: 2px;
   bottom: 2px;
-  z-index: 3;
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -219,25 +272,49 @@
   stroke-linejoin: round;
 }
 
+/* ボタン表示 */
+
 .widget-button-item {
   position: absolute;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 2px;
-  min-height: 36px;
+  min-width: 260px;
+  min-height: 56px;
+  padding: 6px;
   box-sizing: border-box;
+  white-space: nowrap;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.widget-button-drag {
+  flex: 0 0 24px;
+  width: 24px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.widget-button-drag:active {
+  cursor: grabbing;
 }
 
 .widget-open-button {
   display: inline-flex;
+  flex: 1 1 auto;
   align-items: center;
   justify-content: center;
+  gap: 8px;
+  min-width: 0;
   min-height: 36px;
-  max-width: 280px;
-  padding: 0 var(--space-3);
+  height: 100%;
+  padding: 0 8px;
   box-sizing: border-box;
   color: var(--widget-accent, var(--color-primary));
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   background: var(--color-surface);
   border: 1px solid var(--widget-accent, var(--color-border));
@@ -250,19 +327,26 @@
 }
 
 .widget-open-button-title {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.widget-open-button svg {
+  flex: 0 0 auto;
+}
+
 .widget-button-settings,
 .widget-button-pin {
-  flex: 0 0 auto;
+  flex: 0 0 30px;
   width: 30px;
   height: 30px;
 }
 
 /* ドラッグ操作 */
+
 .widget-board,
 .widget-board * {
   user-select: none;
@@ -273,7 +357,14 @@
   user-select: text;
 }
 
+.widget-iframe-overlay,
+.widget-window-company-search .widget-window-content,
+.widget-window-company-search .widget-window-content * {
+  user-select: none;
+}
+
 /* メモ表示領域 */
+
 .widget-window-content:has(.dashboard-notice-editor) {
   padding: 0;
   overflow: hidden;
@@ -287,9 +378,11 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
+  cursor: default;
 }
 
 /* メモ編集領域 */
+
 .dashboard-notice-editor {
   display: flex;
   flex: 1 1 auto;
@@ -302,9 +395,11 @@
   box-sizing: border-box;
   overflow: hidden;
   background: var(--color-surface);
+  cursor: default;
 }
 
 /* 編集操作欄 */
+
 .dashboard-notice-editor-actions {
   display: flex;
   flex: 0 0 auto;
@@ -317,6 +412,7 @@
 }
 
 /* 営業所選択 */
+
 .dashboard-notice-editor-actions select {
   flex: 1 1 auto;
   width: 100%;
@@ -335,11 +431,16 @@
 
 .dashboard-notice-editor-actions select:focus {
   border-color: var(--color-primary);
-  outline: 2px solid color-mix(in srgb, var(--color-primary) 18%, transparent);
+  outline: 2px solid color-mix(
+    in srgb,
+    var(--color-primary) 18%,
+    transparent
+  );
   outline-offset: 1px;
 }
 
 /* メモごとの表示枠 */
+
 .dashboard-notice {
   display: flex;
   flex: 1 1 0;
@@ -351,6 +452,7 @@
 }
 
 /* メモ入力欄 */
+
 .dashboard-notice-editor textarea {
   display: block;
   flex: 1 1 auto;
@@ -370,15 +472,21 @@
   font: inherit;
   font-size: 13px;
   line-height: 1.6;
+  cursor: text;
 }
 
 .dashboard-notice-editor textarea:focus {
   border-color: var(--color-primary);
-  outline: 2px solid color-mix(in srgb, var(--color-primary) 18%, transparent);
+  outline: 2px solid color-mix(
+    in srgb,
+    var(--color-primary) 18%,
+    transparent
+  );
   outline-offset: 1px;
 }
 
 /* 保存・キャンセルボタン */
+
 .dashboard-notice-editor-actions button {
   display: inline-flex;
   flex: 0 0 auto;
@@ -423,6 +531,7 @@
 }
 
 /* 保存エラー */
+
 .dashboard-notice-error {
   flex: 0 0 auto;
   margin: 4px 0 0;
@@ -431,6 +540,7 @@
 }
 
 /* メモがない場合 */
+
 .dashboard-empty {
   display: flex;
   flex: 1 1 auto;

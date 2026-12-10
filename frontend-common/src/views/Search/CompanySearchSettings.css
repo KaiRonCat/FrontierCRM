@@ -1,0 +1,641 @@
+/* ========================================
+   会社検索・一覧表示設定モーダル
+======================================== */
+
+/* 背景オーバーレイ */
+.company-search-settings-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
+}
+
+/* モーダル本体 */
+.company-search-settings-modal {
+  display: flex;
+  flex-direction: column;
+  width: 820px;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow: hidden;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+  color: #1f2937;
+  font-size: 17px;
+  box-sizing: border-box;
+}
+
+/* 共通ボタン */
+.company-search-settings-modal button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 400;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.company-search-settings-modal button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.company-search-settings-modal button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.company-search-settings-modal svg {
+  flex-shrink: 0;
+}
+
+/* ========================================
+   ヘッダー
+======================================== */
+
+.company-search-settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  padding: 16px 20px;
+  border-bottom: 1px solid #d1d5db;
+  background: #f8fafc;
+}
+
+.company-search-settings-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.company-search-settings-title h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.company-search-settings-title svg {
+  color: #475569;
+}
+
+/* 閉じるボタン */
+.company-search-settings-close {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #64748b;
+}
+
+.company-search-settings-close:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* ========================================
+   設定内容
+======================================== */
+
+.company-search-settings-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 12px;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.company-search-settings-description {
+  margin: 0;
+  line-height: 1.5;
+  color: #475569;
+}
+
+/* ラベル名の入力説明 */
+.company-search-settings-label-help {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.company-search-settings-label-help code {
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 14px;
+}
+
+/* 表示件数・一括操作 */
+.company-search-settings-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 12px;
+}
+
+.company-search-settings-show-all {
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 1px solid #94a3b8;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #334155;
+}
+
+.company-search-settings-show-all:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+/* 一覧・上下移動ボタン */
+.company-search-settings-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 0;
+}
+
+/* ========================================
+   項目一覧
+======================================== */
+
+.company-search-settings-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+}
+
+/* 一覧ヘッダー・項目行の共通列構成 */
+.company-search-settings-list-header,
+.company-search-settings-row {
+  display: grid;
+  grid-template-columns:
+    minmax(140px, 1fr)
+    minmax(120px, 1.2fr)
+    112px;
+  align-items: center;
+  gap: 12px;
+  padding-left: 12px;
+  padding-right: 12px;
+  box-sizing: border-box;
+}
+
+/* 一覧ヘッダー */
+.company-search-settings-list-header {
+  flex-shrink: 0;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #cbd5e1;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 15px;
+  font-weight: 600;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.company-search-settings-list-header span:first-child {
+  padding-left: 28px;
+}
+
+.company-search-settings-list-header span:last-child {
+  text-align: center;
+}
+
+/* スクロール領域 */
+.company-search-settings-list-body {
+  max-height: 440px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* 項目行 */
+.company-search-settings-row {
+  position: relative;
+  min-height: 46px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #ffffff;
+}
+
+.company-search-settings-row:last-child {
+  border-bottom: none;
+}
+
+.company-search-settings-row:hover {
+  background: #f8fafc;
+}
+
+/* 選択中の項目 */
+.company-search-settings-row.selected {
+  background: #dbeafe;
+  box-shadow: inset 3px 0 0 #2563eb;
+}
+
+/* 項目名・ドラッグハンドル */
+.company-search-settings-modal
+.company-search-settings-item {
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #1f2937;
+  text-align: left;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.company-search-settings-modal
+.company-search-settings-item:active {
+  cursor: grabbing;
+}
+
+.company-search-settings-item svg {
+  color: #94a3b8;
+}
+
+.company-search-settings-item span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 非表示項目 */
+.company-search-settings-modal
+.company-search-settings-row.hidden
+.company-search-settings-item {
+  color: #94a3b8;
+}
+
+/* ========================================
+   表示ラベル名
+======================================== */
+
+.company-search-settings-label-field {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.company-search-settings-label-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 4px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #1f2937;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 400;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.company-search-settings-label-input:hover {
+  border-color: #94a3b8;
+}
+
+.company-search-settings-label-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+.company-search-settings-label-input::placeholder {
+  color: #94a3b8;
+}
+
+.company-search-settings-row.hidden
+.company-search-settings-label-input {
+  background: #f8fafc;
+  color: #94a3b8;
+}
+
+.company-search-settings-row.hidden
+.company-search-settings-label-input:focus {
+  background: #ffffff;
+  color: #1f2937;
+}
+
+/* ========================================
+   表示・非表示トグル
+======================================== */
+
+.company-search-settings-modal
+.company-search-settings-toggle {
+  flex-shrink: 0;
+  gap: 10px;
+  width: 112px;
+  min-height: 34px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #64748b;
+}
+
+.company-search-settings-toggle-label {
+  width: 52px;
+  font-size: 15px;
+  text-align: right;
+}
+
+/* トグル背景 */
+.company-search-settings-toggle-track {
+  position: relative;
+  display: block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #9ca3af;
+  transition: background-color 0.15s;
+}
+
+/* トグルの丸い部分 */
+.company-search-settings-toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.15s;
+}
+
+/* 表示状態 */
+.company-search-settings-toggle.active {
+  color: #2563eb;
+}
+
+.company-search-settings-toggle.active
+.company-search-settings-toggle-track {
+  background: #2563eb;
+}
+
+.company-search-settings-toggle.active
+.company-search-settings-toggle-thumb {
+  transform: translateX(20px);
+}
+
+/* ========================================
+   ドラッグ＆ドロップ
+======================================== */
+
+/* ドラッグ中 */
+.company-search-settings-row.dragging {
+  opacity: 0.5;
+  background: #dbeafe;
+}
+
+/* 上側への挿入 */
+.company-search-settings-row.drop-before::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: #2563eb;
+  content: "";
+  pointer-events: none;
+}
+
+/* 下側への挿入 */
+.company-search-settings-row.drop-after::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: #2563eb;
+  content: "";
+  pointer-events: none;
+}
+
+/* ========================================
+   上下移動ボタン
+======================================== */
+
+.company-search-settings-move-buttons {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.company-search-settings-move-buttons button {
+  min-width: 86px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid #94a3b8;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #334155;
+}
+
+.company-search-settings-move-buttons
+button:hover:not(:disabled) {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+/* ========================================
+   フッター
+======================================== */
+
+.company-search-settings-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 12px;
+  padding: 16px 20px;
+  border-top: 1px solid #d1d5db;
+  background: #f8fafc;
+}
+
+.company-search-settings-footer button {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+/* 初期設定に戻す */
+.company-search-settings-reset {
+  border: 1px solid #94a3b8;
+  background: #ffffff;
+  color: #475569;
+}
+
+.company-search-settings-reset:hover {
+  background: #e2e8f0;
+}
+
+/* 右側ボタン */
+.company-search-settings-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* キャンセル */
+.company-search-settings-cancel {
+  border: 1px solid #eab308;
+  background: #facc15;
+  color: #1f2937;
+}
+
+.company-search-settings-cancel:hover {
+  background: #eab308;
+}
+
+/* 保存 */
+.company-search-settings-save {
+  min-width: 90px;
+  border: 1px solid #2563eb;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.company-search-settings-save:hover:not(:disabled) {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+}
+
+/* ========================================
+   タブレット・スマートフォン対応
+======================================== */
+
+@media (max-width: 700px) {
+  .company-search-settings-overlay {
+    padding: 10px;
+  }
+
+  .company-search-settings-modal {
+    max-height: 95dvh;
+  }
+
+  .company-search-settings-header {
+    padding: 12px;
+  }
+
+  .company-search-settings-body {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .company-search-settings-content {
+    flex-direction: column;
+  }
+
+  .company-search-settings-list {
+    width: 100%;
+  }
+
+  .company-search-settings-list-body {
+    max-height: 45vh;
+  }
+
+  .company-search-settings-move-buttons {
+    flex-direction: row;
+    justify-content: flex-end;
+    width: 100%;
+  }
+
+  .company-search-settings-list-header,
+  .company-search-settings-row {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1fr)
+      104px;
+    gap: 8px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .company-search-settings-footer {
+    flex-wrap: wrap;
+    padding: 12px;
+  }
+
+  .company-search-settings-footer-actions {
+    margin-left: auto;
+  }
+
+  .company-search-settings-footer button {
+    padding: 8px 12px;
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .company-search-settings-list-header,
+  .company-search-settings-row {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1fr)
+      44px;
+    gap: 6px;
+  }
+
+  .company-search-settings-list-header {
+    font-size: 12px;
+  }
+
+  .company-search-settings-list-header span:first-child {
+    padding-left: 0;
+  }
+
+  .company-search-settings-modal
+  .company-search-settings-item {
+    gap: 4px;
+    font-size: 14px;
+  }
+
+  .company-search-settings-label-input {
+    font-size: 14px;
+  }
+
+  .company-search-settings-modal
+  .company-search-settings-toggle {
+    width: 44px;
+  }
+
+  .company-search-settings-toggle-label {
+    display: none;
+  }
+}

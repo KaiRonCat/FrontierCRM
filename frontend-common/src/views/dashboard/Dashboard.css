@@ -1,4 +1,3 @@
-
 .dashboard {
   min-width: 0;
   padding: 20px;
@@ -130,7 +129,6 @@
   overflow: auto;
 }
 
-/* メモ編集時はウィンドウ内側の余白をなくす */
 .notice-content:has(.dashboard-notice-editor) {
   padding: 0;
   overflow: hidden;
@@ -167,9 +165,115 @@
   font-size: 13px;
 }
 
+/* ダッシュボード全体 */
+
+.dashboard.dashboard-workspace {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* 縦横スクロール領域 */
+
+.dashboard-workspace > .dashboard-scroll {
+  position: relative;
+  display: block;
+  flex: 1 1 0;
+  width: 100%;
+  height: 0;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px;
+  overflow-x: auto;
+  overflow-y: auto;
+  scrollbar-width: auto;
+  scrollbar-gutter: stable;
+  box-sizing: border-box;
+}
+
+.dashboard-scroll::-webkit-scrollbar {
+  display: block;
+  width: 12px;
+  height: 12px;
+}
+
+.dashboard-scroll::-webkit-scrollbar-track {
+  background: var(--color-bg, #f1f5f9);
+}
+
+.dashboard-scroll::-webkit-scrollbar-thumb {
+  background: #a8b1be;
+  border: 2px solid var(--color-bg, #f1f5f9);
+  border-radius: 6px;
+}
+
+.dashboard-scroll::-webkit-scrollbar-thumb:hover {
+  background: #8491a3;
+}
+
+.dashboard-scroll::-webkit-scrollbar-corner {
+  background: var(--color-bg, #f1f5f9);
+}
+
+/* ウィジェット配置領域 */
+
+.dashboard-scroll > .dashboard-board-content {
+  position: relative;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.dashboard-board-content > .widget-board {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 100%;
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+/* 会社検索サムネイル */
+
+.dashboard-company-preview {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  cursor: default;
+}
+
+.dashboard-openable {
+  cursor: default;
+}
+
+/* モバイル */
+
 @media (max-width: 767px) {
   .dashboard {
     padding: 12px;
+  }
+
+  .dashboard.dashboard-workspace {
+    padding: 0;
+  }
+
+  .dashboard-workspace > .dashboard-scroll {
+    padding: 8px;
   }
 
   .notice-windows {

@@ -1,5 +1,7 @@
+/* ========================================
+   アプリ全体
+======================================== */
 
-/* アプリ全体 */
 .app-container {
   display: flex;
   width: 100%;
@@ -9,7 +11,25 @@
   background: var(--color-bg);
 }
 
-/* メイン領域 */
+/* ========================================
+   認証確認中
+======================================== */
+
+.app-auth-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-muted);
+  font-size: 17px;
+}
+
+/* ========================================
+   メイン領域
+======================================== */
+
 .app-main {
   display: flex;
   flex: 1;
@@ -19,164 +39,6 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-}
-
-/* ヘッダー */
-.app-header {
-  display: flex;
-  flex: 0 0 68px;
-  align-items: center;
-  justify-content: space-between;
-  height: 68px;
-  padding: 0 28px;
-  background: var(--color-surface);
-  color: var(--color-text);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  position: relative;
-  color: var(--color-muted);
-  font-size: 14px;
-}
-
-.settings-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-muted);
-  cursor: pointer;
-  transition: color 0.2s;
-}
-
-.settings-button:hover {
-  background: transparent;
-  color: var(--color-primary);
-}
-
-.settings-button svg {
-  display: block;
-}
-
-/* Dashboard上部メニュー */
-.dashboard-header-menu-area {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.dashboard-header-menu-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-muted);
-  font-size: 20px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.dashboard-header-menu-button:hover {
-  background: var(--color-bg);
-  color: var(--color-text);
-}
-
-.dashboard-header-menu {
-  position: absolute;
-  top: 40px;
-  left: 0;
-  z-index: 20;
-  min-width: 230px;
-  padding: 6px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-menu);
-}
-
-.dashboard-header-menu button {
-  display: block;
-  width: 100%;
-  padding: 11px 12px;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-text);
-  text-align: left;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.dashboard-header-menu button:hover {
-  background: var(--color-bg);
-}
-
-/* 設定メニュー */
-.settings-menu {
-  position: absolute;
-  top: 46px;
-  right: 0;
-  min-width: 170px;
-  padding: 6px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-menu);
-  z-index: 10;
-}
-
-.settings-menu button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 11px 12px;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-text);
-  text-align: left;
-  cursor: pointer;
-}
-
-.settings-menu button svg {
-  display: block;
-  flex: 0 0 20px;
-}
-
-.settings-menu button:hover {
-  background: var(--color-bg);
-}
-
-/* ページタイトル */
-.page-title {
-  margin: 0;
-  color: var(--color-text);
-  font-family: "Noto Sans JP", "Yu Gothic UI", sans-serif;
-  font-size: 22px;
-  font-weight: 650;
-  letter-spacing: 0;
 }
 
 /* メイン画面 */
@@ -196,7 +58,10 @@
   min-height: 0;
 }
 
-/* Dashboard */
+/* ========================================
+   Dashboard
+======================================== */
+
 .dashboard {
   flex: 1;
   min-width: 0;
@@ -204,186 +69,13 @@
   box-sizing: border-box;
 }
 
-/* 準備中画面 */
+/* ========================================
+   準備中画面
+======================================== */
+
 .page-placeholder {
   flex: 1;
   min-width: 0;
   padding: 28px;
   box-sizing: border-box;
-}
-
-/* ========================================
-   会社検索・会社詳細タブ
-======================================== */
-
-.company-workspace-tabs {
-  display: flex;
-  flex: 0 0 34px;
-  align-items: stretch;
-  gap: 3px;
-  min-width: 0;
-  height: 34px;
-  padding: 3px 10px 0;
-  overflow: hidden;
-  background: var(--color-bg);
-  border-bottom: 1px solid var(--color-border);
-  box-sizing: border-box;
-}
-
-.workspace-tab {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  min-width: 0;
-  height: 30px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-bottom: none;
-  border-radius: 6px 6px 0 0;
-  background: transparent;
-  color: var(--color-muted);
-  font-size: 12px;
-  box-sizing: border-box;
-}
-
-.workspace-tab.active {
-  border-color: var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-primary);
-  font-weight: 600;
-}
-
-/* 会社検索タブ */
-.search-workspace-tab {
-  padding: 0 12px;
-  cursor: pointer;
-}
-
-.search-workspace-tab:hover {
-  color: var(--color-primary);
-}
-
-/* 会社詳細タブ一覧 */
-.company-tabs-list {
-  display: flex;
-  flex: 1;
-  align-items: stretch;
-  gap: 3px;
-  min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: thin;
-}
-
-/* 会社詳細タブ */
-.company-workspace-tab {
-  max-width: 190px;
-  padding-left: 9px;
-  cursor: pointer;
-}
-
-.company-workspace-tab:hover {
-  background: rgba(57, 119, 213, 0.05);
-}
-
-.company-workspace-tab.active:hover {
-  background: var(--color-surface);
-}
-
-/* タブの会社名 */
-.company-tab-name {
-  display: block;
-  min-width: 0;
-  max-width: 155px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* タブを閉じるボタン */
-.company-tab-close {
-  display: flex;
-  flex: 0 0 23px;
-  align-items: center;
-  justify-content: center;
-  width: 23px;
-  height: 26px;
-  margin-left: 3px;
-  padding: 0;
-  border: none;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--color-muted);
-  font-size: 16px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.company-tab-close:hover {
-  background: var(--color-bg);
-  color: var(--color-danger);
-}
-
-/* タブレット・スマートフォン */
-@media (max-width: 700px) {
-  .company-workspace-tabs {
-    padding-right: 5px;
-    padding-left: 5px;
-  }
-
-  .company-workspace-tab {
-    max-width: 145px;
-  }
-
-  .company-tab-name {
-    max-width: 110px;
-  }
-}
-
-/* 顧客詳細画面・上部会社情報 */
-.company-header-summary {
-  display: flex;
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: 18px;
-  min-width: 0;
-  white-space: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.company-header-summary::-webkit-scrollbar {
-  display: none;
-}
-
-/* 会社名 */
-.company-summary-name {
-  flex-shrink: 0;
-  font-size: 18px;
-  font-weight: 650;
-}
-
-/* フリガナ */
-.company-summary-kana {
-  flex-shrink: 0;
-  font-size: 12px;
-  color: var(--color-muted);
-}
-
-/* 代表者名 */
-.company-summary-representative {
-  flex-shrink: 0;
-  font-size: 14px;
-  font-weight: 400;
-}
-
-/* 携帯電話 */
-.company-summary-mobile {
-  flex-shrink: 0;
-  font-size: 14px;
-  font-weight: 400;
-}
-
-.app-header .header-right {
-  flex-shrink: 0;
 }

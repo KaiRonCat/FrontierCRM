@@ -1,15 +1,19 @@
 import "dotenv/config";
 
 import express from "express";
-import { requireAdmin } from "./admin-auth.js";
+import { requireAdmin, requireAuth } from "./admin-auth.js";
 import employeesRouter from "./employees.js";
 import companiesRouter from "./companies.js";
+import companyCustomerRouter from "./company-customer.js";
 import userDataRouter from "./user-data.js";
 import salesAreasRouter from "./sales-areas.js";
 import softwareRouter from "./software.js";
 import dealerMasterRouter from "./dealer-master.js";
 import dashboardRouter from "./dashboard.js";
 import deliveryCategoriesRouter from "./delivery-categories.js";
+import routesRouter from "./routes.js";
+import visitHistoryRouter from "./visit-history.js";
+import filesRouter from "./files.js";
 
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -50,8 +54,17 @@ app.get("/admin-test", requireAdmin, (_req, res) => {
 // 社員管理API
 app.use("/employees", employeesRouter);
 
+// 顧客情報保存API
+app.use("/companies", companyCustomerRouter);
+
 // 会社情報API
 app.use("/companies", companiesRouter);
+
+// 訪問履歴API
+app.use("/visit-history", visitHistoryRouter);
+
+// ファイル管理API
+app.use("/files", filesRouter);
 
 // 社員別設定・ログイン／ログアウト履歴API
 app.use("/", userDataRouter);
@@ -70,6 +83,9 @@ app.use("/dashboard", dashboardRouter);
 
 // 納品区分マスターAPI
 app.use("/delivery-categories", deliveryCategoriesRouter);
+
+// 最適ルート検索API
+app.use("/routes", requireAuth, routesRouter);
 
 // フロントエンドの静的ファイル配信
 app.use(express.static(frontendDistPath));

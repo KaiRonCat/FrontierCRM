@@ -1,0 +1,289 @@
+/* 詳細検索パネル */
+.company-search .company-search-filter-panel {
+  position: relative;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 6px 10px;
+  border: none;
+  border-bottom: 1px solid #cbd5e1;
+  border-radius: 0;
+  background: #f8fafc;
+  font-size: 13px;
+  max-height: 25vh;
+  overflow: auto;
+  box-sizing: border-box;
+}
+
+/* 詳細検索条件：2段配置 */
+.company-search .company-search-filter-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(165px, 1fr)
+    minmax(165px, 1fr)
+    minmax(135px, 0.8fr)
+    minmax(180px, 1fr)
+    minmax(155px, 1fr)
+    minmax(190px, 1fr)
+    64px;
+  align-items: center;
+  gap: 5px 12px;
+  margin: 0;
+  padding: 0;
+}
+
+/* 検索条件ごとの配置 */
+.company-search .company-search-filter-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+/* 検索条件ラベル */
+.company-search .company-search-filter-field label {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+/* 都道府県・営業エリアのラベル幅 */
+.company-search .company-search-filter-field:has(#filter-prefecture) label,
+.company-search .company-search-filter-field:has(#filter-sales-area) label {
+  width: 65px;
+}
+
+/* 市町村・住所のラベル幅 */
+.company-search .company-search-filter-field:has(#filter-district) label,
+.company-search .company-search-filter-field:has(#filter-address) label {
+  width: 45px;
+}
+
+/* プルダウン・入力欄 */
+.company-search .company-search-filter-field select,
+.company-search .company-search-filter-field input:not([type="checkbox"]) {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  padding: 2px 6px;
+  border: 1px solid #94a3b8;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #1f2937;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  box-sizing: border-box;
+}
+
+/* 入力欄のフォーカス */
+.company-search .company-search-filter-field select:focus,
+.company-search .company-search-filter-field input:not([type="checkbox"]):focus {
+  outline: 1px solid #2563eb;
+  border-color: #2563eb;
+}
+
+/* 契約終了年月の入力欄 */
+.company-search #filter-contract-end {
+  min-width: 110px;
+}
+
+/* 補足文字 */
+.company-search .company-search-filter-field span {
+  flex-shrink: 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* ピン留めボタンの配置 */
+.company-search .company-search-filter-header {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+/* ピン留めボタン */
+.company-search .company-search-pin-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.company-search .company-search-pin-button:hover {
+  background: #e2e8f0;
+}
+
+.company-search .company-search-pin-button.active {
+  border-color: #93c5fd;
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+/* 除外条件チェックボックス */
+.company-search input.company-search-exclusion-checkbox {
+  flex: 0 0 16px;
+  width: 16px;
+  min-width: 16px;
+  max-width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+/* 対外・閉鎖・高齢・一括操作 */
+.company-search .company-search-exclusions {
+  grid-column: 3 / 7;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+
+/* 除外条件ラベル */
+.company-search .company-search-exclusion-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* ○・✕ボタン */
+.company-search .company-search-exclusion-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #94a3b8;
+  border-radius: 4px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+/* 全チェック：緑色 */
+.company-search .company-search-exclusion-button.check-all {
+  color: #16a34a;
+  border-color: #16a34a;
+}
+
+.company-search .company-search-exclusion-button.check-all:hover {
+  background: #dcfce7;
+}
+
+/* 全チェック解除：赤色 */
+.company-search .company-search-exclusion-button.uncheck-all {
+  color: #dc2626;
+  border-color: #dc2626;
+}
+
+.company-search .company-search-exclusion-button.uncheck-all:hover {
+  background: #fee2e2;
+}
+
+/* 検索条件クリア */
+.company-search .company-search-filter-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin: 0;
+  padding: 0;
+}
+
+.company-search .company-search-filter-actions button {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid #94a3b8;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #334155;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.company-search .company-search-filter-actions button:hover {
+  background: #e2e8f0;
+}
+
+/* キーボード操作時 */
+.company-search .company-search-pin-button:focus-visible,
+.company-search .company-search-exclusion-button:focus-visible,
+.company-search .company-search-filter-actions button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* 画面幅が狭い場合 */
+@media (max-width: 1250px) {
+  .company-search .company-search-filter-grid {
+    min-width: 1220px;
+  }
+}
+
+/* スマートフォン対応 */
+@media (max-width: 768px) {
+  .company-search .company-search-filter-panel {
+    max-height: 30vh;
+  }
+
+  .company-search .company-search-filter-grid {
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 10px;
+  }
+
+  .company-search .company-search-filter-header {
+    grid-column: 1 / -1;
+  }
+
+  .company-search .company-search-exclusions {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .company-search .company-search-filter-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .company-search .company-search-filter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

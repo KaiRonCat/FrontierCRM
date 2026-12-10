@@ -35,8 +35,10 @@ services:
       PORT: 3100
       FIREBASE_SERVICE_ACCOUNT_PATH: /run/secrets/firebase-service-account.json
       TARGET_DB_HOST: host.docker.internal
+      FILE_STORAGE_ROOT: /app/storage
     volumes:
       - /home/owner/frontier-crm-auth-firebase-adminsdk-fbsvc-7973e342fb.json:/run/secrets/firebase-service-account.json:ro
+      - /home/owner/data/FrontierCRM:/app/storage
     extra_hosts:
       - "host.docker.internal:host-gateway"
     networks:

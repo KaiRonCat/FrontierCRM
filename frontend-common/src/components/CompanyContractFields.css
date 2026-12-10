@@ -1,0 +1,256 @@
+/* ========================================
+   会社情報・契約情報
+======================================== */
+
+.company-contract-fields {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: nowrap;
+
+  gap: 6px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 0 0 4px;
+
+  box-sizing: border-box;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  scrollbar-width: thin;
+}
+
+/* ========================================
+   共通項目
+======================================== */
+
+.company-contract-field {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+
+  box-sizing: border-box;
+
+  border: 1px solid
+    var(--color-border, #d1d5db);
+
+  border-radius: 6px;
+
+  background: var(--color-surface, #ffffff);
+
+  color: var(--color-text, #222222);
+
+  overflow: hidden;
+}
+
+/* ========================================
+   指定・認証・振興・車体・ランク・年数
+   すべて同じ幅
+======================================== */
+
+.company-contract-field-small {
+  flex: 1 0 64px;
+
+  min-width: 64px;
+  max-width: 90px;
+}
+
+/* ========================================
+   整備・鈑金
+======================================== */
+
+.company-contract-field-software {
+  flex: 1 1 90px;
+
+  min-width: 90px;
+  max-width: 130px;
+}
+
+/* ========================================
+   契約開始・契約終了
+======================================== */
+
+.company-contract-field-month {
+  flex: 2 0 145px;
+
+  min-width: 145px;
+  max-width: 190px;
+}
+
+/* ========================================
+   項目タイトル
+======================================== */
+
+.company-contract-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 25px;
+
+  height: 25px;
+
+  box-sizing: border-box;
+
+  border-bottom: 1px solid
+    var(--color-border, #d1d5db);
+
+  background: var(--color-bg, #f3f4f6);
+
+  color: var(--color-text, #222222);
+
+  font-size: 13px;
+  font-weight: 500;
+
+  white-space: nowrap;
+
+  user-select: none;
+}
+
+/* ========================================
+   入力欄
+======================================== */
+
+.company-contract-input {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  height: 36px;
+
+  box-sizing: border-box;
+
+  margin: 0;
+  padding: 0 4px;
+
+  border: none;
+  border-radius: 0;
+
+  background: transparent;
+
+  color: inherit;
+
+  font-family: inherit;
+  font-size: 17px;
+
+  text-align: center;
+
+  outline: none;
+}
+
+.company-contract-input:focus {
+  box-shadow: inset 0 0 0 1px #2563eb;
+}
+
+.company-contract-input:disabled {
+  opacity: 0.6;
+
+  cursor: not-allowed;
+}
+
+/* ========================================
+   手入力可能なプルダウン
+======================================== */
+
+.company-contract-field .editable-select {
+  height: 36px;
+  min-height: 36px;
+
+  text-align: center;
+}
+
+.company-contract-field
+.editable-select-input {
+  padding: 0 0 0 4px;
+
+  text-align: center;
+
+  font-size: 17px;
+}
+
+.company-contract-field
+.editable-select-arrow {
+  flex: 0 0 16px;
+
+  width: 16px;
+}
+
+/* ========================================
+   ソフト選択
+======================================== */
+
+.company-contract-field-software
+select {
+  cursor: pointer;
+
+  text-align: center;
+}
+
+.company-contract-field-software
+select option {
+  background: var(--color-bg, #ffffff);
+
+  color: var(--color-text, #222222);
+
+  font-size: 17px;
+}
+
+/* ========================================
+   年月入力
+======================================== */
+
+.company-contract-field-month
+input[type="month"] {
+  padding: 0 5px;
+
+  text-align: center;
+}
+
+.company-contract-field-month
+input[type="month"]::-webkit-calendar-picker-indicator {
+  margin: 0;
+  padding: 0;
+
+  cursor: pointer;
+}
+
+/* ========================================
+   ランク
+======================================== */
+
+.company-contract-field-rank
+.editable-select-input {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+/* ========================================
+   自動計算
+======================================== */
+
+.company-contract-calculated
+.company-contract-input {
+  background: var(--color-bg, #f3f4f6);
+
+  cursor: default;
+}
+
+.company-contract-calculated
+.company-contract-input:focus {
+  box-shadow: none;
+}
+
+/* ========================================
+   契約終了期限切れ
+======================================== */
+
+.company-contract-expired
+.company-contract-input {
+  color: #dc2626;
+
+  font-weight: 700;
+}

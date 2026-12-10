@@ -18,7 +18,9 @@ const COMPANY_COLUMNS = [
   "address2",
   "tel",
   "fax",
+  "rep_position",
   "rep_name",
+  "rep_mobile",
   "shitei_koujou",
   "ninshou_koujou",
   "shinkoukai",
@@ -119,7 +121,9 @@ async function ensureCompanyColumns(
       ADD COLUMN IF NOT EXISTS chiku_name text,
       ADD COLUMN IF NOT EXISTS city_id bigint,
       ADD COLUMN IF NOT EXISTS sales_area_name text,
-      ADD COLUMN IF NOT EXISTS sales_area_id bigint
+      ADD COLUMN IF NOT EXISTS sales_area_id bigint,
+      ADD COLUMN IF NOT EXISTS rep_position varchar(255),
+      ADD COLUMN IF NOT EXISTS rep_mobile varchar(50)
   `);
 }
 
@@ -286,7 +290,9 @@ async function writeCompanies(
       source.address2 ?? null,
       source.tel ?? null,
       source.fax ?? null,
+      source.rep_position ?? null,
       source.rep_name ?? null,
+      source.rep_mobile ?? null,
       source.shitei_koujou ?? null,
       source.ninshou_koujou ?? null,
       source.shinkoukai ?? null,

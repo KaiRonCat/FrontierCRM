@@ -1,0 +1,316 @@
+/* モーダル背景 */
+.google-calendar-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.45);
+  box-sizing: border-box;
+}
+
+/* モーダル本体 */
+.google-calendar-modal {
+  width: 600px;
+  max-width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1f2937;
+  font-size: 17px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2);
+}
+
+/* ヘッダー */
+.google-calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+/* タイトル */
+.google-calendar-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.google-calendar-heading svg {
+  flex-shrink: 0;
+  color: #2563eb;
+}
+
+.google-calendar-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* 閉じるボタン */
+.google-calendar-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.google-calendar-close:hover {
+  background: #e2e8f0;
+  color: #1f2937;
+}
+
+/* フォーム全体 */
+.google-calendar-modal form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 入力領域 */
+.google-calendar-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+/* 登録先アカウント */
+.google-calendar-account {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 14px;
+  border: 1px solid #bfdbfe;
+  border-radius: 5px;
+  background: #eff6ff;
+}
+
+.google-calendar-account span {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.google-calendar-account strong {
+  color: #1d4ed8;
+  font-size: 16px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* 入力項目 */
+.google-calendar-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.google-calendar-field label {
+  color: #334155;
+  font-size: 17px;
+  font-weight: 400;
+}
+
+/* 入力欄共通 */
+.google-calendar-field input,
+.google-calendar-field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid #94a3b8;
+  border-radius: 5px;
+  background: #ffffff;
+  color: #1f2937;
+  font-family: inherit;
+  font-size: 17px;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+
+.google-calendar-field input {
+  height: 42px;
+}
+
+.google-calendar-field textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.google-calendar-field input:focus,
+.google-calendar-field textarea:focus {
+  outline: 2px solid #bfdbfe;
+  border-color: #2563eb;
+}
+
+.google-calendar-field textarea::placeholder {
+  color: #94a3b8;
+}
+
+/* 訪問日 */
+#google-calendar-date {
+  width: 200px;
+  max-width: 100%;
+}
+
+/* 終日チェックボックス */
+.google-calendar-all-day {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.google-calendar-all-day input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+
+/* 開始・終了時刻 */
+.google-calendar-time-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* エラーメッセージ */
+.google-calendar-error {
+  padding: 10px 12px;
+  border: 1px solid #fecaca;
+  border-radius: 5px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 15px;
+}
+
+/* フッター */
+.google-calendar-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  gap: 12px;
+  padding: 14px 20px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+/* 操作ボタン共通 */
+.google-calendar-cancel,
+.google-calendar-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 400;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+/* キャンセル：黄色 */
+.google-calendar-cancel {
+  border-color: #eab308;
+  background: #facc15;
+  color: #333333;
+}
+
+.google-calendar-cancel:hover {
+  border-color: #ca8a04;
+  background: #eab308;
+}
+
+/* Googleカレンダーを開く：青色 */
+.google-calendar-submit {
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.google-calendar-submit:hover {
+  border-color: #1d4ed8;
+  background: #1d4ed8;
+}
+
+.google-calendar-submit svg {
+  flex-shrink: 0;
+}
+
+/* キーボード操作時 */
+.google-calendar-modal button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* スマートフォン対応 */
+@media (max-width: 600px) {
+  .google-calendar-overlay {
+    padding: 10px;
+  }
+
+  .google-calendar-modal {
+    width: 100%;
+    max-height: 95vh;
+  }
+
+  .google-calendar-header {
+    padding: 12px 14px;
+  }
+
+  .google-calendar-heading h2 {
+    font-size: 16px;
+  }
+
+  .google-calendar-body {
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .google-calendar-time-row {
+    gap: 10px;
+  }
+
+  .google-calendar-footer {
+    padding: 12px 14px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .google-calendar-cancel,
+  .google-calendar-submit {
+    padding: 8px 12px;
+    font-size: 15px;
+  }
+}

@@ -1,0 +1,606 @@
+/* ========================================
+   ファイル管理全体
+======================================== */
+
+.company-files {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  background: var(--surface-color, #ffffff);
+  color: var(--text-color, #333333);
+  border: 1px solid #d6dbe1;
+  border-radius: 6px;
+  font-size: 16px;
+  overflow: hidden;
+}
+
+.company-files-dragging {
+  outline: 2px dashed #2563eb;
+  outline-offset: -2px;
+  background: #eff6ff;
+}
+
+/* ========================================
+   ヘッダー
+======================================== */
+
+.company-files-header {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #f1f4f7;
+  border-bottom: 1px solid #d6dbe1;
+  flex-shrink: 0;
+}
+
+.company-files-title {
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.company-files-count {
+  font-size: 14px;
+  font-weight: normal;
+  color: #64748b;
+}
+
+/* ========================================
+   ファイル追加ボタン
+======================================== */
+
+.company-files-add-wrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.company-files-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: #2563eb;
+  color: #ffffff;
+  border: 1px solid #2563eb;
+  border-radius: 4px;
+  font-size: 15px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.company-files-add:hover {
+  background: #1d4ed8;
+}
+
+/* ========================================
+   スマートフォン追加メニュー
+======================================== */
+
+.company-files-add-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: 210px;
+  padding: 5px;
+  background: var(--surface-color, #ffffff);
+  color: var(--text-color, #333333);
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.15);
+  box-sizing: border-box;
+}
+
+.company-files-add-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 8px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 15px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.company-files-add-menu button:hover {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.company-files-add-menu button svg {
+  flex-shrink: 0;
+}
+
+/* ========================================
+   ファイル一覧
+======================================== */
+
+.company-files-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+.company-files-empty {
+  padding: 12px 6px;
+  color: #64748b;
+  font-size: 15px;
+  text-align: center;
+}
+
+/* ========================================
+   ファイルカード
+======================================== */
+
+.company-file-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid #d6dbe1;
+  border-radius: 5px;
+  background: var(--surface-color, #ffffff);
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.company-file-card:hover {
+  border-color: #94a3b8;
+}
+
+/* ========================================
+   ファイル操作アイコン
+======================================== */
+
+.company-file-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-height: 26px;
+}
+
+.company-file-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: #475569;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.company-file-actions button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.company-file-actions button:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.company-file-actions
+.company-file-rotate {
+  color: #475569;
+}
+
+.company-file-actions
+.company-file-download {
+  color: #2563eb;
+}
+
+.company-file-actions
+.company-file-delete {
+  color: #dc2626;
+}
+
+.company-file-actions
+.company-file-delete:hover {
+  background: #fee2e2;
+  border-color: #fca5a5;
+}
+
+/* ========================================
+   サムネイル
+======================================== */
+
+.company-file-thumbnail {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100px;
+  padding: 3px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  background: #f8fafc;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  overflow: hidden;
+  cursor: default;
+  user-select: none;
+}
+
+.company-file-thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* ========================================
+   ファイル形式アイコン
+======================================== */
+
+.company-file-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 62px;
+  color: #64748b;
+}
+
+.company-file-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.company-file-icon span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  text-align: center;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: bold;
+  overflow: hidden;
+}
+
+.company-file-icon-image {
+  color: #0891b2;
+}
+
+.company-file-icon-pdf {
+  color: #dc2626;
+}
+
+.company-file-icon-word {
+  color: #2563eb;
+}
+
+.company-file-icon-excel {
+  color: #15803d;
+}
+
+.company-file-icon-powerpoint {
+  color: #ea580c;
+}
+
+.company-file-icon-other {
+  color: #64748b;
+}
+
+/* ========================================
+   メモ入力欄
+======================================== */
+
+.company-file-note-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  min-height: 28px;
+  padding: 3px 6px;
+  background: var(--surface-color, #ffffff);
+  color: var(--text-color, #333333);
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 20px;
+  box-sizing: border-box;
+  resize: vertical;
+  overflow-y: auto;
+}
+
+.company-file-note-input::placeholder {
+  color: #94a3b8;
+}
+
+.company-file-note-input:focus {
+  outline: 1px solid #2563eb;
+  border-color: #2563eb;
+}
+
+.company-file-note-changed {
+  background: #fffbeb;
+  border-color: #eab308;
+}
+
+.company-file-note-error {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+.company-file-note-input:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+/* ========================================
+   メモ保存エラー
+======================================== */
+
+.company-file-note-error-message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 5px;
+  background: #fef2f2;
+  color: #b91c1c;
+  border-radius: 4px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.company-file-note-error-message button {
+  padding: 4px 8px;
+  background: #ffffff;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* ========================================
+   画像回転処理中
+======================================== */
+
+.company-file-processing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.company-file-spinning {
+  animation: company-file-spin 1s linear infinite;
+}
+
+@keyframes company-file-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .company-file-spinning {
+    animation: none;
+  }
+}
+
+.company-file-operation-status {
+  padding: 2px 0;
+  color: #2563eb;
+  font-size: 12px;
+  text-align: right;
+}
+
+/* ========================================
+   ドラッグ＆ドロップ
+======================================== */
+
+.company-files-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 76px;
+  padding: 6px;
+  border: 2px dashed #cbd5e1;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 13px;
+  cursor: pointer;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.company-files-dropzone svg {
+  width: 22px;
+  height: 22px;
+}
+
+.company-files-dropzone:hover,
+.company-files-dragging
+.company-files-dropzone {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+/* ========================================
+   スマートフォン用ファイル追加
+======================================== */
+
+.company-files-mobile-add {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.company-files-mobile-add button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 8px 4px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  background: #f8fafc;
+  color: #475569;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.company-files-mobile-add button:hover {
+  color: #2563eb;
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.company-files-mobile-add button span {
+  white-space: nowrap;
+}
+
+/* ========================================
+   状況・エラー表示
+======================================== */
+
+.company-files-status {
+  padding: 6px 10px;
+  color: #1d4ed8;
+  background: #eff6ff;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.company-files-error {
+  padding: 8px 10px;
+  color: #b91c1c;
+  background: #fef2f2;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  flex-shrink: 0;
+}
+
+/* ========================================
+   無効状態
+======================================== */
+
+.company-files button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   タッチ操作対応
+======================================== */
+
+@media (pointer: coarse) {
+  .company-file-actions {
+    gap: 6px;
+  }
+
+  .company-file-actions button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .company-file-actions button svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .company-files-add {
+    min-height: 40px;
+  }
+
+  .company-file-note-input {
+    height: 34px;
+    min-height: 34px;
+    padding: 6px;
+  }
+}
+
+/* ========================================
+   スマートフォン対応
+======================================== */
+
+@media (max-width: 768px) {
+  .company-files-list {
+    padding: 6px;
+    gap: 6px;
+  }
+
+  .company-file-card {
+    padding: 5px;
+    gap: 4px;
+  }
+
+  .company-file-thumbnail {
+    height: 120px;
+  }
+
+  .company-file-note-input {
+    font-size: 16px;
+    height: 34px;
+    min-height: 34px;
+  }
+
+  .company-files-mobile-add button {
+    min-height: 64px;
+    font-size: 14px;
+  }
+}

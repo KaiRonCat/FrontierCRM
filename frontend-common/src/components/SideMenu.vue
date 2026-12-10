@@ -7,7 +7,7 @@ import {
   House,            // ダッシュボード
   Users,            // 会社検索
   BriefcaseBusiness, // 会社詳細
-  FileText,         // 契約管理
+  FileText,         // 履歴・対応
   Package,          // 製品管理
   Wrench,           // 保守管理
   Calendar,         // スケジュール
@@ -119,21 +119,20 @@ function selectPage(page: string) {
         <span v-if="!isCollapsed">会社詳細</span>
       </button>
 
-      <!-- 契約管理 -->
+      <!-- 履歴・対応 -->
       <button
         type="button"
         class="menu-item"
         :class="{ active: currentPage === 'contracts' }"
-        title="契約管理"
+        title="履歴・対応"
         @click="selectPage('contracts')"
       >
-        <!-- アイコン：契約管理 -->
         <FileText
           :size="20"
           aria-hidden="true"
         />
 
-        <span v-if="!isCollapsed">契約管理</span>
+        <span v-if="!isCollapsed">履歴・対応</span>
       </button>
 
       <!-- 製品管理 -->

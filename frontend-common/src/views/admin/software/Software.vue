@@ -17,6 +17,7 @@ import {
   deleteSoftware as deleteSoftwareApi,
   reorderSoftware,
 } from "../../../data/adminApi";
+
 import SoftwareModal from "./SoftwareModal.vue";
 import "./Software.css";
 
@@ -31,6 +32,7 @@ interface SoftwareItem {
   type: string;
   purpose: string;
   sort_no: number;
+  visible: boolean;
   created_at: unknown;
   deleted_at: unknown;
 }
@@ -43,6 +45,7 @@ interface SoftwareForm {
   type: string;
   purpose: SoftwarePurpose;
   sort_no: number;
+  visible: boolean;
 }
 
 const softwareList = ref<SoftwareItem[]>([]);
@@ -50,7 +53,15 @@ const searchText = ref("");
 const isLoading = ref(false);
 const isSaving = ref(false);
 const isSavingOrder = ref(false);
+const isSavingVisibility = ref(false);
 const errorMessage = ref("");
+
+const isBusy = computed(() =>
+  isLoading.value ||
+  isSaving.value ||
+  isSavingOrder.value ||
+  isSavingVisibility.value
+);
 
 const modalVisible = ref(false);
 const modalMode = ref<"create" | "edit">("create");
@@ -157,6 +168,7 @@ async function loadSoftware() {
           type: String(item.type ?? ""),
           purpose: String(item.purpose ?? ""),
           sort_no: Number(item.sort_no ?? 0),
+          visible: item.visible !== false,
           created_at: item.created_at ?? null,
           deleted_at: item.deleted_at ?? null,
         };
@@ -171,7 +183,58 @@ async function loadSoftware() {
   }
 }
 
+// プルダウン表示・非表示の保存
+async function changeSoftwareVisibility(
+  item: SoftwareItem,
+  event: Event
+) {
+  const target = event.target as HTMLInputElement;
+
+  if (isBusy.value || modalVisible.value) {
+    target.checked = item.visible;
+    return;
+  }
+
+  const previousVisible = item.visible;
+  const newVisible = target.checked;
+
+  if (previousVisible === newVisible) {
+    return;
+  }
+
+  isSavingVisibility.value = true;
+  errorMessage.value = "";
+
+  item.visible = newVisible;
+
+  try {
+    await updateSoftware<{ success: boolean }>(
+      item.id,
+      {
+        visible: newVisible,
+      },
+    );
+  } catch (error) {
+    item.visible = previousVisible;
+    target.checked = previousVisible;
+
+    console.error(
+      "プルダウン表示設定の保存に失敗しました。",
+      error
+    );
+
+    errorMessage.value =
+      "プルダウン表示設定を保存できませんでした。";
+  } finally {
+    isSavingVisibility.value = false;
+  }
+}
+
 function openCreateModal() {
+  if (isBusy.value) {
+    return;
+  }
+
   saveCurrentViewPosition();
 
   selectedSoftware.value = null;
@@ -180,6 +243,10 @@ function openCreateModal() {
 }
 
 function openEditModal(item: SoftwareItem) {
+  if (isBusy.value) {
+    return;
+  }
+
   saveCurrentViewPosition();
 
   selectedSoftware.value = { ...item };
@@ -194,7 +261,7 @@ function closeModal() {
 
 // ソフトウェア新規登録・更新
 async function saveSoftware(form: SoftwareForm) {
-  if (isSaving.value) {
+  if (isBusy.value) {
     return;
   }
 
@@ -210,6 +277,7 @@ async function saveSoftware(form: SoftwareForm) {
       type: form.type,
       purpose: form.purpose,
       sort_no: Number(form.sort_no),
+      visible: form.visible,
     };
 
     if (modalMode.value === "edit" && selectedSoftware.value) {
@@ -240,7 +308,7 @@ async function saveSoftware(form: SoftwareForm) {
 
 // ソフトウェア論理削除
 async function deleteSoftware(id: string) {
-  if (isSaving.value) {
+  if (isBusy.value) {
     return;
   }
 
@@ -265,7 +333,11 @@ async function deleteSoftware(id: string) {
 }
 
 function startDrag(event: DragEvent, item: SoftwareItem) {
-  if (searchText.value.trim() !== "" || isSavingOrder.value) {
+  if (
+    searchText.value.trim() !== "" ||
+    isBusy.value ||
+    modalVisible.value
+  ) {
     event.preventDefault();
     return;
   }
@@ -298,7 +370,7 @@ async function dropItem(event: DragEvent, targetItem: SoftwareItem) {
 
   draggedItemId.value = null;
 
-  if (!sourceId || sourceId === targetItem.id || isSavingOrder.value) {
+  if (!sourceId || sourceId === targetItem.id || isBusy.value) {
     return;
   }
 
@@ -375,17 +447,21 @@ onMounted(() => {
       </div>
 
       <span
-        v-if="isSavingOrder"
+        v-if="isSavingOrder || isSavingVisibility"
         class="software-order-saving"
       >
         <span class="software-saving-dot"></span>
-        表示順を保存しています...
+        {{
+          isSavingOrder
+            ? "表示順を保存しています..."
+            : "表示設定を保存しています..."
+        }}
       </span>
 
       <button
         type="button"
         class="software-add-button"
-        :disabled="isSaving || isSavingOrder"
+        :disabled="isBusy"
         @click="openCreateModal"
       >
         <!-- アイコン：新規登録 -->
@@ -423,6 +499,9 @@ onMounted(() => {
             <th>正式名称</th>
             <th>略称</th>
             <th>用途</th>
+            <th class="software-visible-column">
+              プルダウン表示
+            </th>
             <th>表示順</th>
             <th class="software-action-column"></th>
           </tr>
@@ -464,6 +543,25 @@ onMounted(() => {
                 {{ item.purpose }}
               </span>
             </td>
+
+            <!-- プルダウン表示設定 -->
+            <td
+              class="software-visible-column"
+              @click.stop
+              @dblclick.stop
+              @dragstart.stop.prevent
+            >
+              <input
+                type="checkbox"
+                class="software-visible-checkbox"
+                :checked="item.visible"
+                :disabled="isBusy || modalVisible"
+                :aria-label="`${item.name_short}のプルダウン表示`"
+                :title="item.visible ? '表示' : '非表示'"
+                @change="changeSoftwareVisibility(item, $event)"
+              />
+            </td>
+
             <td class="software-sort-cell">
               {{ formatSortNo(item.sort_no) }}
             </td>
@@ -474,6 +572,7 @@ onMounted(() => {
                 class="software-edit-button"
                 aria-label="編集"
                 title="編集"
+                :disabled="isBusy"
                 @click.stop="openEditModal(item)"
               >
                 <!-- アイコン：編集 -->
@@ -489,7 +588,7 @@ onMounted(() => {
 
           <tr v-if="!isLoading && filteredSoftwareList.length === 0">
             <td
-              colspan="7"
+              colspan="8"
               class="software-empty-message"
             >
               <div class="software-empty-content">
@@ -506,7 +605,7 @@ onMounted(() => {
 
           <tr v-if="isLoading">
             <td
-              colspan="7"
+              colspan="8"
               class="software-loading-message"
             >
               読み込み中...

@@ -1,293 +1,907 @@
-
 .visit-history {
   width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   color: #263445;
+  container-type: inline-size;
+
+  --visit-history-customer-bg: #f8fcff;
+  --visit-history-sales-bg: #fffefa;
 }
+
+/* ========================================
+   ヘッダー
+======================================== */
 
 .visit-history-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 18px;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: 8px;
 }
 
-.visit-history-header h3 {
-  margin: 0;
-  font-size: 19px;
-  font-weight: 700;
-  color: #1f2d3d;
-}
-
-.visit-history-description {
-  margin: 6px 0 0;
-  color: #7b8794;
-  font-size: 14px;
-}
-
-.visit-history-count {
-  flex-shrink: 0;
-  padding: 6px 12px;
-  border-radius: 20px;
-  background: #eef4fb;
-  color: #376da8;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.visit-history-empty {
-  padding: 32px 16px;
-  border: 1px solid #e5eaf0;
-  border-radius: 10px;
-  background: #fafbfd;
-  color: #8793a1;
-  text-align: center;
-  font-size: 14px;
-}
-
-.visit-history-list {
+.visit-history-heading {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #24364c;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.visit-history-heading svg {
+  flex-shrink: 0;
+}
+
+.visit-history-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
-.visit-history-card {
-  overflow: hidden;
-  border: 1px solid #e3e9f0;
-  border-radius: 9px;
-  background: #ffffff;
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
+.visit-history-calendar-button,
+.visit-history-add-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 14px;
+  border: none;
+  border-radius: 18px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease;
 }
 
-.visit-history-card:hover {
-  border-color: #c5d7eb;
-  box-shadow: 0 2px 8px rgba(35, 65, 95, 0.06);
+/* カレンダー */
+
+.visit-history-calendar-button {
+  background: #facc15;
+  color: #493b08;
+}
+
+.visit-history-calendar-button:hover {
+  background: #eab308;
+}
+
+/* 新規追加 */
+
+.visit-history-add-button {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.visit-history-add-button:hover {
+  background: #15803d;
+}
+
+/* ========================================
+   履歴一覧
+======================================== */
+
+.visit-history-table-wrapper {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid #dce3eb;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.visit-history-table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: 17px;
+}
+
+/* ========================================
+   列幅
+======================================== */
+
+.visit-history-col-date {
+  width: 100px;
+}
+
+.visit-history-col-title {
+  width: 10em;
+}
+
+.visit-history-col-content {
+  width: auto;
+}
+
+.visit-history-col-category {
+  width: 140px;
+}
+
+.visit-history-col-user {
+  width: 120px;
+}
+
+.visit-history-col-actions {
+  width: 76px;
+}
+
+/* ヘッダー */
+
+.visit-history-table thead {
+  background: #edf1f6;
+}
+
+.visit-history-table th {
+  box-sizing: border-box;
+  padding: 8px 4px;
+  border-bottom: 1px solid #dce3eb;
+  color: #344255;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.visit-history-table th:nth-child(4),
+.visit-history-table th:nth-child(5) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+
+.visit-history-table th:nth-child(5),
+.visit-history-table th:nth-child(6) {
+  text-align: center;
+}
+
+/* 一覧行 */
+
+.visit-history-table td {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 7px 4px;
+  border-bottom: 1px solid #e5eaf0;
+  vertical-align: middle;
+}
+
+.visit-history-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .visit-history-row {
-  display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) 140px 110px 28px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.visit-history-row:hover {
+  background: #f5f8fc;
+}
+
+/* ========================================
+   顧客履歴・営業履歴の色分け
+======================================== */
+
+/* 顧客履歴 */
+
+.visit-history-table .visit-history-customer,
+.visit-history-table .visit-history-customer > td,
+.visit-history-table .visit-history-customer:hover,
+.visit-history-table .visit-history-customer:hover > td {
+  background-color: var(--visit-history-customer-bg);
+}
+
+/* 営業履歴 */
+
+.visit-history-table .visit-history-sales,
+.visit-history-table .visit-history-sales > td,
+.visit-history-table .visit-history-sales:hover,
+.visit-history-table .visit-history-sales:hover > td {
+  background-color: var(--visit-history-sales-bg);
+}
+
+/* ========================================
+   日付
+======================================== */
+
+.visit-history-date {
+  overflow: hidden;
+  color: #344255;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ========================================
+   タイトル
+======================================== */
+
+.visit-history-title {
+  min-width: 0;
+  color: #2869a8;
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ========================================
+   内容
+======================================== */
+
+.visit-history-content {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.visit-history-summary {
+  display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
   width: 100%;
-  min-height: 58px;
-  padding: 12px 16px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0;
   border: none;
   background: transparent;
   color: inherit;
+  font: inherit;
   text-align: left;
   cursor: pointer;
-  font: inherit;
+  overflow: hidden;
 }
 
-.visit-history-row:focus-visible {
+.visit-history-summary:focus-visible {
   outline: 2px solid #4387cf;
   outline-offset: -2px;
 }
 
-.visit-history-date,
-.visit-history-category,
-.visit-history-summary,
-.visit-history-user {
-  overflow: hidden;
-  color: #263445;
-  font-size: 15px;
-  font-weight: 400;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.visit-history-date {
-  font-variant-numeric: tabular-nums;
-}
-
-/* タイトル欄：日本語30文字分の幅を固定 */
-.visit-history-summary {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  white-space: nowrap;
-}
-
-.visit-history-summary-title {
-  display: inline-flex;
-  align-items: center;
-  flex: 0 0 calc(16em + 18px);
-  width: calc(16em + 18px);
-  min-width: calc(16em + 18px);
-  box-sizing: border-box;
-  padding: 4px 9px;
-  border-radius: 5px;
-  background: #edf5ff;
-  color: #2869a8;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* タイトルがない場合 */
-.visit-history-summary-title.is-empty {
-  background: transparent;
-  color: #7b8794;
-}
-
-/* 内容欄：28文字＋省略記号分の幅 */
 .visit-history-summary-content {
-  display: inline-block;
-  flex: 0 0 28em;
-  width: 28em;
-  min-width: 28em;
-  margin-left: 8px;
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
   color: #263445;
+  font-size: 16px;
   font-weight: 400;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* 展開アイコン */
 
 .visit-history-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
+  flex-shrink: 0;
   color: #7d8b9b;
-  transition:
-    transform 0.2s ease,
-    background 0.15s ease;
-}
-
-.visit-history-toggle svg {
-  width: 18px;
-  height: 18px;
+  transition: transform 0.2s ease;
 }
 
 .visit-history-toggle.is-expanded {
   transform: rotate(180deg);
-  background: #eef4fb;
   color: #3979b9;
 }
 
-.visit-history-details {
-  padding: 18px 20px 16px;
-  border-top: 1px solid #edf0f4;
-  background: #fafbfd;
+/* ========================================
+   カテゴリー
+======================================== */
+
+.visit-history-category-cell {
+  min-width: 0;
+  color: #526579;
+  font-size: 15px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-height: 1.4;
 }
 
-.visit-history-body {
+/* ========================================
+   担当者
+======================================== */
+
+.visit-history-user {
+  color: #344255;
+  font-size: 16px;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-height: 1.4;
+}
+
+/* ========================================
+   操作ボタン
+======================================== */
+
+.visit-history-row-actions {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
 }
 
-.visit-history-field {
-  display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
-  gap: 16px;
-  align-items: start;
+.visit-history-edit-button,
+.visit-history-delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 27px;
+  height: 29px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
 }
 
-.visit-history-label {
-  color: #7a8796;
-  font-size: 13px;
+.visit-history-edit-button {
+  color: #2563eb;
+}
+
+.visit-history-edit-button:hover {
+  background: #dbeafe;
+}
+
+.visit-history-delete-button {
+  color: #dc2626;
+}
+
+.visit-history-delete-button:hover {
+  background: #fee2e2;
+}
+
+/* ========================================
+   展開内容
+======================================== */
+
+.visit-history-detail-row {
+  background: #f8fafc;
+}
+
+.visit-history-table .visit-history-detail-row td {
+  padding: 0;
+  vertical-align: top;
+}
+
+/* 日付列と同じ位置・幅 */
+
+.visit-history-table td.visit-history-detail-label {
+  padding: 12px 4px;
+  color: #526579;
+  font-size: 16px;
   font-weight: 600;
+  text-align: left;
+}
+
+.visit-history-details {
+  min-width: 0;
+  padding: 12px 4px;
+  box-sizing: border-box;
 }
 
 .visit-history-value {
   margin: 0;
   color: #344255;
-  font-size: 14px;
-  line-height: 1.8;
+  font-size: 17px;
+  line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-.visit-history-footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-top: 18px;
-  padding-top: 12px;
-  border-top: 1px solid #e8edf2;
+/* 履歴なし */
+
+.visit-history-table td.visit-history-empty {
+  padding: 24px 12px;
   color: #8793a1;
-  font-size: 12px;
+  font-size: 15px;
+  text-align: center;
 }
 
-.visit-history-deleted-label {
-  color: #c15b5b;
+/* ========================================
+   モーダル共通
+======================================== */
+
+.visit-history-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.45);
 }
 
-.visit-history-card-deleted {
-  border-color: #eadede;
-  background: #fffdfd;
+.visit-history-modal {
+  display: flex;
+  flex-direction: column;
+  width: 600px;
+  max-width: 100%;
+  max-height: calc(100dvh - 32px);
+  min-width: 0;
+  margin: 0;
+  box-sizing: border-box;
+  border: 1px solid #dce3eb;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #263445;
+  box-shadow: 0 12px 40px rgba(15, 23, 42, 0.22);
+  overflow: hidden;
 }
 
-.visit-history-card-deleted .visit-history-row {
-  background: #fffdfd;
+/* モーダルヘッダー */
+
+.visit-history-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 16px;
+  box-sizing: border-box;
+  border-bottom: 1px solid #dce3eb;
+  background: #edf1f6;
 }
 
-.visit-history-card-deleted .visit-history-summary {
-  color: #8d7777;
+.visit-history-modal-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #24364c;
+  font-size: 18px;
+  font-weight: 700;
 }
 
-@media (max-width: 900px) {
-  .visit-history-row {
-    grid-template-columns: 100px minmax(0, 1fr) 110px 90px 26px;
-    gap: 10px;
-    padding: 12px;
+.visit-history-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.visit-history-modal-close:hover {
+  background: #dce3eb;
+}
+
+/* モーダル本文 */
+
+.visit-history-modal-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+/* ========================================
+   入力フォーム
+======================================== */
+
+.visit-history-form-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.visit-history-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.visit-history-form-field > span {
+  color: #526579;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.visit-history-form-full {
+  grid-column: 1 / -1;
+}
+
+.visit-history-form-field input,
+.visit-history-form-field select,
+.visit-history-form-field textarea {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 7px 9px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  outline: none;
+  background: #ffffff;
+  color: #263445;
+  font-family: inherit;
+  font-size: 17px;
+}
+
+.visit-history-form-field input,
+.visit-history-form-field select {
+  height: 38px;
+}
+
+.visit-history-form-field textarea {
+  min-height: 150px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.visit-history-form-field input:focus,
+.visit-history-form-field select:focus,
+.visit-history-form-field textarea:focus {
+  border-color: #4387cf;
+  box-shadow: 0 0 0 1px #4387cf;
+}
+
+/* ========================================
+   カテゴリー入力・選択
+======================================== */
+
+.visit-history-category-combo {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.visit-history-category-combo input {
+  padding-right: 38px;
+}
+
+.visit-history-category-toggle {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-left: 1px solid #cbd5e1;
+  border-radius: 0 4px 4px 0;
+  background: #f8fafc;
+  color: #526579;
+  cursor: pointer;
+}
+
+.visit-history-category-toggle:hover {
+  background: #edf1f6;
+}
+
+.visit-history-category-options {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  max-height: 200px;
+  overflow-y: auto;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+}
+
+.visit-history-category-option {
+  padding: 7px 10px;
+  color: #263445;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.visit-history-category-option:hover,
+.visit-history-category-option.is-selected {
+  background: #edf5ff;
+}
+
+.visit-history-category-empty {
+  padding: 8px 10px;
+  color: #8793a1;
+  font-size: 14px;
+}
+
+/* 入力エラー */
+
+.visit-history-form-error {
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: 1px solid #fecaca;
+  border-radius: 5px;
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 15px;
+}
+
+/* ========================================
+   モーダル下部
+======================================== */
+
+.visit-history-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: 1px solid #e5eaf0;
+  background: #fafbfd;
+}
+
+.visit-history-cancel-button,
+.visit-history-save-button,
+.visit-history-confirm-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 100px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: none;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* キャンセル */
+
+.visit-history-cancel-button {
+  background: #facc15;
+  color: #493b08;
+}
+
+.visit-history-cancel-button:hover {
+  background: #eab308;
+}
+
+/* 保存 */
+
+.visit-history-save-button {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.visit-history-save-button:hover {
+  background: #15803d;
+}
+
+/* ========================================
+   削除確認モーダル
+======================================== */
+
+.visit-history-delete-modal {
+  width: 440px;
+}
+
+.visit-history-delete-message {
+  margin: 0 0 12px;
+  color: #344255;
+  font-size: 17px;
+}
+
+.visit-history-delete-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #e5eaf0;
+  border-radius: 5px;
+  background: #f8fafc;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.visit-history-delete-preview p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.visit-history-confirm-delete {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+.visit-history-confirm-delete:hover {
+  background: #b91c1c;
+}
+
+/* 無効状態 */
+
+.visit-history button:disabled,
+.visit-history-modal button:disabled,
+.visit-history-modal input:disabled,
+.visit-history-modal select:disabled,
+.visit-history-modal textarea:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   狭い表示領域への対応
+======================================== */
+
+@container (max-width: 850px) {
+  .visit-history-col-title {
+    width: 8em;
+  }
+
+  .visit-history-col-category {
+    width: 130px;
+  }
+
+  .visit-history-col-user {
+    width: 110px;
   }
 }
 
-@media (max-width: 640px) {
-  .visit-history-header {
-    align-items: flex-start;
+@container (max-width: 650px) {
+  .visit-history-col-date {
+    width: 100px;
   }
 
-  .visit-history-row {
-    grid-template-columns: minmax(0, 1fr) 26px;
-    gap: 6px 10px;
-    padding: 12px;
+  .visit-history-col-title {
+    width: 90px;
   }
 
-  .visit-history-date {
-    grid-column: 1;
-    grid-row: 1;
-    font-size: 15px;
+  .visit-history-col-category {
+    width: 100px;
+  }
+
+  .visit-history-col-user {
+    width: 90px;
+  }
+
+  .visit-history-col-actions {
+    width: 64px;
+  }
+
+  .visit-history-table th,
+  .visit-history-table td {
+    padding: 6px 4px;
+  }
+
+  .visit-history-date,
+  .visit-history-user,
+  .visit-history-summary-content {
+    font-size: 14px;
+  }
+
+  .visit-history-title,
+  .visit-history-category-cell {
+    font-size: 13px;
+  }
+
+  .visit-history-row-actions {
+    gap: 2px;
+  }
+
+  .visit-history-edit-button,
+  .visit-history-delete-button {
+    width: 25px;
+  }
+}
+
+@container (max-width: 500px) {
+  .visit-history-col-date {
+    width: 22%;
+  }
+
+  .visit-history-col-title {
+    width: 16%;
+  }
+
+  .visit-history-col-category {
+    width: 19%;
+  }
+
+  .visit-history-col-user {
+    width: 17%;
+  }
+
+  .visit-history-col-actions {
+    width: 56px;
+  }
+
+  .visit-history-date,
+  .visit-history-user,
+  .visit-history-title,
+  .visit-history-category-cell,
+  .visit-history-summary-content {
+    font-size: 12px;
+  }
+
+  .visit-history-table th {
+    font-size: 12px;
+  }
+
+  .visit-history-heading {
+    font-size: 16px;
+  }
+
+  .visit-history-header-actions {
+    gap: 5px;
+  }
+
+  .visit-history-calendar-button,
+  .visit-history-add-button {
+    padding: 5px 10px;
+    font-size: 13px;
   }
 
   .visit-history-summary {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .visit-history-category {
-    grid-column: 1;
-    grid-row: 3;
-  }
-
-  .visit-history-user {
-    grid-column: 1;
-    grid-row: 4;
+    gap: 2px;
   }
 
   .visit-history-toggle {
-    grid-column: 2;
-    grid-row: 1 / 5;
-    justify-self: end;
+    width: 12px;
   }
 
-  .visit-history-details {
-    padding: 14px;
+  .visit-history-row-actions {
+    gap: 2px;
   }
 
-  .visit-history-field {
-    grid-template-columns: 1fr;
-    gap: 4px;
+  .visit-history-edit-button,
+  .visit-history-delete-button {
+    width: 23px;
+  }
+}
+
+@media (max-width: 540px) {
+  .visit-history-modal-overlay {
+    padding: 8px;
+  }
+
+  .visit-history-modal {
+    max-height: calc(100dvh - 16px);
+  }
+
+  .visit-history-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .visit-history-modal-body {
+    padding: 12px;
+  }
+
+  .visit-history-category-options {
+    max-height: 160px;
   }
 }

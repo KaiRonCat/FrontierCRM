@@ -1,0 +1,188 @@
+.history-matrix-wrap {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  box-sizing: border-box;
+}
+
+.history-matrix-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.history-matrix-table th,
+.history-matrix-table td {
+  min-width: 46px;
+  padding: 0;
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  text-align: center;
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+
+/* ========================================
+   日付ヘッダー
+======================================== */
+
+.history-matrix-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 55px;
+  padding: 5px 4px;
+  background: var(--color-bg);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.history-matrix-weekday {
+  margin-top: 2px;
+  font-size: 14px;
+}
+
+.history-matrix-table thead th.is-sunday {
+  color: #c0392b;
+}
+
+.history-matrix-table thead th.is-saturday {
+  color: #2563b8;
+}
+
+/* ========================================
+   担当者固定列
+======================================== */
+
+.history-matrix-table .history-matrix-staff-heading,
+.history-matrix-table .history-matrix-staff {
+  position: sticky;
+  left: 0;
+  min-width: 105px;
+  width: 105px;
+  padding: 5px 10px;
+  background: var(--color-bg);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.history-matrix-table .history-matrix-staff-heading {
+  z-index: 5;
+}
+
+.history-matrix-table .history-matrix-staff {
+  z-index: 2;
+  font-weight: 500;
+}
+
+/* ========================================
+   セールス・カスタマー
+======================================== */
+
+.history-matrix-sales td {
+  height: 30px;
+  background: var(--history-list-sales-bg);
+}
+
+.history-matrix-customer td {
+  height: 30px;
+  background: var(--history-list-customer-bg);
+}
+
+.history-matrix-customer td,
+.history-matrix-table .history-matrix-staff {
+  border-bottom: 1px solid #bdc7d2;
+}
+
+.history-matrix-table td.is-zero {
+  color: #aeb6c0;
+}
+
+/* ========================================
+   件数クリック
+======================================== */
+
+.history-matrix-count {
+  display: block;
+  width: 100%;
+  min-height: 30px;
+  padding: 3px 6px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.history-matrix-count:not(:disabled):hover {
+  background: #dbeafe;
+  color: #174ea6;
+  font-weight: 600;
+}
+
+.history-matrix-count:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.history-matrix-count:disabled {
+  cursor: default;
+}
+
+/* ========================================
+   合計列
+======================================== */
+
+.history-matrix-table .history-matrix-total-heading,
+.history-matrix-table .history-matrix-total {
+  position: sticky;
+  right: 0;
+  min-width: 65px;
+  width: 65px;
+  border-left: 1px solid #bdc7d2;
+  font-weight: 600;
+}
+
+.history-matrix-table .history-matrix-total-heading {
+  z-index: 5;
+}
+
+.history-matrix-table .history-matrix-total {
+  z-index: 2;
+}
+
+/* ========================================
+   最下段合計
+======================================== */
+
+.history-matrix-table tfoot th,
+.history-matrix-table tfoot td {
+  font-weight: 600;
+}
+
+.history-matrix-table tfoot tr:first-child td,
+.history-matrix-table tfoot tr:first-child th {
+  border-top: 2px solid #9aa8b7;
+}
+
+/* ========================================
+   該当なし
+======================================== */
+
+.history-matrix-table .history-matrix-empty {
+  padding: 32px;
+  color: var(--color-muted);
+  text-align: center;
+}

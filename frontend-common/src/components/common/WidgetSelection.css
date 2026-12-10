@@ -1,0 +1,163 @@
+/* 選択中のウィジェット */
+
+.widget-board .widget-selected {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* 範囲選択中 */
+
+.widget-board-selecting {
+  cursor: crosshair;
+}
+
+.widget-board-selecting * {
+  cursor: crosshair !important;
+  user-select: none !important;
+}
+
+/* ドラッグによる選択範囲 */
+
+.widget-selection-rectangle {
+  position: absolute;
+  z-index: 100;
+
+  box-sizing: border-box;
+
+  background: rgb(37 99 235 / 10%);
+  border: 1px dashed #2563eb;
+
+  pointer-events: none;
+}
+
+/* 右クリックメニュー */
+
+.widget-context-menu {
+  position: fixed;
+  z-index: 1800;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 248px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+
+  padding: 5px;
+
+  box-sizing: border-box;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  color: var(--color-text, #1e293b);
+  background: var(--color-surface, #fff);
+
+  border: 1px solid
+    var(--color-border, #d1d5db);
+
+  border-radius: 7px;
+
+  box-shadow:
+    0 8px 24px rgb(0 0 0 / 16%);
+
+  font-family: inherit;
+
+  user-select: none;
+}
+
+/* 選択数 */
+
+.widget-context-menu-heading {
+  flex: 0 0 auto;
+
+  padding: 8px 10px;
+
+  color: var(--color-muted, #64748b);
+
+  font-size: 12px;
+  font-weight: 500;
+
+  border-bottom: 1px solid
+    var(--color-border, #d1d5db);
+
+  margin-bottom: 4px;
+}
+
+/* メニュー項目 */
+
+.widget-context-menu button {
+  display: flex;
+  flex: 0 0 auto;
+
+  align-items: center;
+
+  gap: 10px;
+
+  width: 100%;
+  min-height: 30px;
+
+  padding: 5px 10px;
+
+  box-sizing: border-box;
+
+  color: var(--color-text, #1e293b);
+  background: transparent;
+
+  border: 0;
+  border-radius: 4px;
+
+  font: inherit;
+  font-size: 14px;
+
+  text-align: left;
+
+  cursor: pointer;
+}
+
+.widget-context-menu button:hover:not(:disabled) {
+  color: var(--color-primary, #2563eb);
+  background: var(--color-bg, #eff6ff);
+}
+
+.widget-context-menu button:focus-visible {
+  outline: 2px solid
+    var(--color-primary, #2563eb);
+
+  outline-offset: -2px;
+}
+
+.widget-context-menu button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* メニューアイコン */
+
+.widget-context-menu-icon {
+  display: inline-flex;
+  flex: 0 0 22px;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 22px;
+
+  color: inherit;
+
+  font-size: 19px;
+  font-weight: 500;
+}
+
+/* 区切り線 */
+
+.widget-context-menu-divider {
+  flex: 0 0 auto;
+
+  height: 1px;
+
+  margin: 4px 6px;
+
+  background:
+    var(--color-border, #d1d5db);
+}

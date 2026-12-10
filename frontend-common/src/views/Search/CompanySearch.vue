@@ -1,302 +1,240 @@
-
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
-import { getCompanies } from "../../data/adminApi";
+import { onMounted, ref } from "vue";
+
+import {
+  companySearchPreviewTarget,
+} from "../../composables/companySearchPreviewTarget";
+
+import {
+  useCompanyColumns,
+} from "../../composables/useCompanyColumns";
+
+import {
+  useCompanySearch,
+  type Company,
+} from "../../composables/useCompanySearch";
+
+import {
+  useCompanySearchSettings,
+} from "../../composables/useCompanySearchSettings";
+
+import {
+  useCompanySearchLayout,
+} from "../../composables/useCompanySearchLayout";
+
+import {
+  useCompanySearchFormat,
+} from "../../composables/useCompanySearchFormat";
+
+import {
+  useCompanySearchData,
+} from "../../composables/useCompanySearchData";
+
+import {
+  useCompanySearchLinks,
+} from "../../composables/useCompanySearchLinks";
+
+import {
+  useCompanySearchPagination,
+} from "../../composables/useCompanySearchPagination";
+
+import {
+  useCompanySort,
+  type SortDirection,
+} from "../../composables/useCompanySort";
+
+import {
+  useGoogleMaps,
+} from "../../composables/useGoogleMaps";
+
+import CompanySearchFilter from "./CompanySearchFilter.vue";
+import CompanySearchToolbar from "./CompanySearchToolbar.vue";
+import CompanySearchTable from "./CompanySearchTable.vue";
+import CompanySearchSettings from "./CompanySearchSettings.vue";
+import CompanyShare from "./CompanyShare.vue";
+
+import GoogleCalendarModal from "../../components/GoogleCalendarModal.vue";
+
 import "./CompanySearch.css";
 
-interface Company {
-  id: string;
-  name?: string;
-  kana?: string;
-  postal_code?: string;
-  address1?: string;
-  address2?: string;
-  tel?: string;
-  fax?: string;
-  rep_name?: string;
-  shitei_koujou?: string;
-  ninshou_koujou?: string;
-  shinkoukai?: string;
-  group_name?: string;
-  denwachou?: string;
-  url?: string;
-  rank?: string;
-  software_id?: string | number;
-  software_start_date?: string;
-  software_years?: number;
-  software_end_date?: string;
-  b_software_id?: string | number;
-  [key: string]: unknown;
-}
-
-const emit = defineEmits<{
-  (event: "open-company", company: { id: string; name: string }): void;
+const props = defineProps<{
+  userEmail: string;
 }>();
 
-const companies = ref<Company[]>([]);
-const softwareNames = ref<Map<string, string>>(new Map());
+const emit = defineEmits<{
+  (event: "open-company", company: {
+    id: string;
+    name: string;
+  }): void;
 
-const keyword = ref("");
-const selectedCompanyIds = ref<string[]>([]);
-const isLoading = ref(false);
-const errorMessage = ref("");
+  (event: "open-selected-companies", companies: {
+    id: string;
+    name: string;
+  }[]): void;
 
-const pageSize = ref(50);
-const currentPage = ref(1);
+  (event: "filter-state-change", state: {
+    open: boolean;
+    pinned: boolean;
+  }): void;
+}>();
 
-const columns: { key: string; label: string }[] = [
-  { key: "name", label: "会社名" },
-  { key: "kana", label: "フリガナ" },
-  { key: "postal_code", label: "郵便番号" },
-  { key: "address1", label: "住所1" },
-  { key: "address2", label: "住所2" },
-  { key: "tel", label: "電話番号" },
-  { key: "fax", label: "FAX" },
-  { key: "rep_name", label: "代表者名" },
-  { key: "shitei_koujou", label: "指定工場" },
-  { key: "ninshou_koujou", label: "認証工場" },
-  { key: "shinkoukai", label: "整備振興会" },
-  { key: "group_name", label: "グループ" },
-  { key: "denwachou", label: "電話帳" },
-  { key: "url", label: "URL" },
-  { key: "rank", label: "ランク" },
-  { key: "software_id", label: "ソフトID" },
-  { key: "software_start_date", label: "ソフト開始日" },
-  { key: "software_years", label: "ソフト年数" },
-  { key: "software_end_date", label: "ソフト終了日" },
-  { key: "b_software_id", label: "BソフトID" },
-];
+// 会社情報・検索用マスター取得
+const {
+  companies,
+  prefectures,
+  searchAreas,
+  softwareMaster,
+  softwareNames,
+  isLoading,
+  errorMessage,
+  masterErrorMessage,
+  loadCompanies,
+  refreshSearchMasters,
+} = useCompanySearchData();
 
-function padNumber(value: number): string {
-  return String(value).padStart(2, "0");
-}
+// シェア率ページ
+const shareOpen = ref(false);
 
-function formatPostalCode(value: unknown): string {
-  if (value === null || value === undefined || value === "") {
-    return "－";
-  }
+// 外部検索リンク
+const {
+  getCompanyCellLink,
+} = useCompanySearchLinks();
 
-  const postalCode = String(value).trim();
-
-  // 既にハイフンがある場合はそのまま
-  if (postalCode.includes("-")) {
-    return postalCode;
-  }
-
-  // ハイフンなしの7桁を3桁-4桁に変換
-  if (/^\d{7}$/.test(postalCode)) {
-    return `${postalCode.slice(0, 3)}-${postalCode.slice(3)}`;
-  }
-
-  return postalCode;
-}
-
-function formatDate(value: unknown, showDay: boolean): string {
-  if (value === null || value === undefined || value === "") {
-    return "－";
-  }
-
-  let date: Date;
-
-  if (value instanceof Date) {
-    date = value;
-  } else if (typeof value === "object") {
-    const item = value as Record<string, unknown>;
-
-    if (typeof item.toDate === "function") {
-      date = (item.toDate as () => Date)();
-    } else {
-      const seconds =
-        typeof item._seconds === "number"
-          ? item._seconds
-          : typeof item.seconds === "number"
-            ? item.seconds
-            : null;
-
-      if (seconds === null) {
-        return "－";
-      }
-
-      date = new Date(seconds * 1000);
-    }
-  } else if (typeof value === "string") {
-    const trimmed = value.trim();
-
-    if (!trimmed) {
-      return "－";
-    }
-
-    const yearMonth = trimmed.match(/^(\d{4})[-/](\d{1,2})$/);
-
-    if (yearMonth) {
-      return `${yearMonth[1]}/${padNumber(Number(yearMonth[2]))}`;
-    }
-
-    const yearMonthDay = trimmed.match(
-      /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/,
-    );
-
-    if (yearMonthDay) {
-      const result =
-        `${yearMonthDay[1]}/${padNumber(Number(yearMonthDay[2]))}`;
-
-      return showDay
-        ? `${result}/${padNumber(Number(yearMonthDay[3]))}`
-        : result;
-    }
-
-    date = new Date(trimmed);
-  } else {
-    return "－";
-  }
-
-  if (Number.isNaN(date.getTime())) {
-    return "－";
-  }
-
-  const year = date.getFullYear();
-  const month = padNumber(date.getMonth() + 1);
-
-  if (!showDay) {
-    return `${year}/${month}`;
-  }
-
-  return `${year}/${month}/${padNumber(date.getDate())}`;
-}
-
-function formatCell(value: unknown, key: string): string {
-  if (value === null || value === undefined || value === "") {
-    return "－";
-  }
-
-  if (key === "postal_code") {
-    return formatPostalCode(value);
-  }
-
-  if (key === "software_id" || key === "b_software_id") {
-    return softwareNames.value.get(String(value)) ?? "－";
-  }
-
-  if (
-    key === "software_start_date" ||
-    key === "software_end_date"
-  ) {
-    return formatDate(value, false);
-  }
-
-  if (value instanceof Date) {
-    return value.toLocaleString("ja-JP");
-  }
-
-  if (typeof value === "object") {
-    const item = value as Record<string, unknown>;
-
-    if (typeof item.toDate === "function") {
-      return (item.toDate as () => Date)().toLocaleString("ja-JP");
-    }
-
-    return JSON.stringify(value) ?? "－";
-  }
-
-  return String(value);
-}
-
-const filteredCompanies = computed(() => {
-  const searchWord = keyword.value.trim().toLocaleLowerCase();
-
-  if (!searchWord) {
-    return companies.value;
-  }
-
-  return companies.value.filter((company) =>
-    columns.some((column) => {
-      const value = formatCell(company[column.key], column.key);
-      return value.toLocaleLowerCase().includes(searchWord);
-    }),
+function getCellLink(
+  company: Record<string, unknown>,
+  key: string,
+): string | null {
+  return getCompanyCellLink(
+    company,
+    key,
+    prefectures.value,
   );
+}
+
+// 一覧表示設定
+const columnSettingsOpen = ref(false);
+
+// Google Maps
+const {
+  openGoogleMaps,
+} = useGoogleMaps();
+
+// Googleカレンダー
+const calendarModalOpen = ref(false);
+const calendarCompanyNames = ref<string[]>([]);
+
+// 列設定管理
+const {
+  columns,
+  defaultColumns,
+  visibleColumns,
+  applyColumnSettings,
+  reorderVisibleColumns,
+  setColumnWidth,
+  restoreColumnSettings,
+} = useCompanyColumns();
+
+// 一覧表示形式
+const {
+  formatCell,
+  formatDate,
+} = useCompanySearchFormat(softwareNames);
+
+// 検索処理
+const {
+  keyword,
+  searchMode,
+  filters,
+  visiblePrefectures,
+  availableSalesAreas,
+  availableDistricts,
+  availableRanks,
+  maintenanceSoftware,
+  bodySoftware,
+  filteredCompanies,
+  changePrefecture,
+  changeSalesArea,
+  clearFilters,
+} = useCompanySearch({
+  companies,
+  prefectures,
+  searchAreas,
+  softwareMaster,
+  columns,
+  formatCell,
+  formatDate,
 });
 
-const totalPages = computed(() =>
-  Math.max(1, Math.ceil(filteredCompanies.value.length / pageSize.value)),
+// 並び替え
+const {
+  sortKey,
+  sortDirection,
+  sortedCompanies,
+  changeSort,
+} = useCompanySort(
+  filteredCompanies,
+  formatCell,
 );
 
-const paginatedCompanies = computed(() => {
-  const startIndex = (currentPage.value - 1) * pageSize.value;
+// ページ管理・選択管理
+const {
+  selectedCompanyIds,
+  pageSize,
+  currentPage,
+  totalPages,
+  paginatedCompanies,
+  displayStart,
+  displayEnd,
+  allFilteredSelected,
+  changePageSize,
+  previousPage,
+  nextPage,
+  clearCompanySelection,
+  resetPagination,
+} = useCompanySearchPagination(sortedCompanies);
 
-  return filteredCompanies.value.slice(
-    startIndex,
-    startIndex + pageSize.value,
-  );
-});
+// ユーザー別検索設定
+const {
+  filterOpen,
+  filterPinned,
+  settingsError,
+  toggleFilters,
+  togglePin,
+  restoreSettings,
+} = useCompanySearchSettings({
+  keyword,
+  searchMode,
+  filters,
+  currentPage,
 
-const displayStart = computed(() =>
-  filteredCompanies.value.length === 0
-    ? 0
-    : (currentPage.value - 1) * pageSize.value + 1,
-);
-
-const displayEnd = computed(() =>
-  Math.min(
-    currentPage.value * pageSize.value,
-    filteredCompanies.value.length,
-  ),
-);
-
-const allFilteredSelected = computed({
-  get: () =>
-    paginatedCompanies.value.length > 0 &&
-    paginatedCompanies.value.every((company) =>
-      selectedCompanyIds.value.includes(company.id),
-    ),
-
-  set: (checked: boolean) => {
-    const visibleIds = paginatedCompanies.value.map(
-      (company) => company.id,
-    );
-
-    if (checked) {
-      selectedCompanyIds.value = [
-        ...new Set([...selectedCompanyIds.value, ...visibleIds]),
-      ];
-    } else {
-      selectedCompanyIds.value = selectedCompanyIds.value.filter(
-        (id) => !visibleIds.includes(id),
-      );
-    }
+  onFilterStateChange: (state) => {
+    emit("filter-state-change", state);
   },
 });
 
-watch(keyword, () => {
-  currentPage.value = 1;
+// ユーザー別一覧表示設定
+const {
+  layoutError,
+  restoreLayoutSettings,
+} = useCompanySearchLayout({
+  columns,
+  pageSize,
+  sortKey,
+  sortDirection,
+  restoreColumnSettings,
 });
 
-watch(pageSize, () => {
+// 一覧の並び替え
+function handleSort(
+  key: string,
+  direction: SortDirection,
+): void {
+  changeSort(key, direction);
+
   currentPage.value = 1;
-});
-
-function changePageSize(): void {
-  const value = Number(pageSize.value);
-
-  if (!Number.isFinite(value) || value < 1) {
-    pageSize.value = 50;
-    return;
-  }
-
-  pageSize.value = Math.floor(value);
 }
 
-function previousPage(): void {
-  if (currentPage.value > 1) {
-    currentPage.value--;
-  }
-}
-
-function nextPage(): void {
-  if (currentPage.value < totalPages.value) {
-    currentPage.value++;
-  }
-}
-
+// 会社詳細を開く
 function openCompany(company: Company): void {
   emit("open-company", {
     id: String(company.id),
@@ -304,192 +242,268 @@ function openCompany(company: Company): void {
   });
 }
 
-async function loadCompanies(): Promise<void> {
-  isLoading.value = true;
-  errorMessage.value = "";
+// 選択した会社を一括で開く
+function openSelectedCompanies(): void {
+  const selectedIds = new Set(
+    selectedCompanyIds.value,
+  );
 
-  try {
-    const response = await getCompanies<{
-      companies: Record<string, unknown>[];
-      software: Record<string, unknown>[];
-    }>();
+  const selected = companies.value
+    .filter(
+      (company) => selectedIds.has(company.id),
+    )
+    .map((company) => ({
+      id: String(company.id),
+      name: company.name ?? "会社名未設定",
+    }));
 
-    const names = new Map<string, string>();
-
-    response.software.forEach((item) => {
-      const nameShort = item.name_short;
-
-      if (
-        nameShort !== null &&
-        nameShort !== undefined &&
-        String(nameShort).trim() !== ""
-      ) {
-        names.set(String(item.id), String(nameShort));
-      }
-    });
-
-    softwareNames.value = names;
-
-    companies.value = response.companies
-      .map((item) => ({
-        ...item,
-        id: String(item.id),
-      }) as Company)
-      .filter((company) =>
-        company.deleted_at === null ||
-        company.deleted_at === undefined ||
-        company.deleted_at === "",
-      )
-      .sort((a, b) =>
-        String(a.name ?? "").localeCompare(
-          String(b.name ?? ""),
-          "ja",
-        ),
-      );
-
-    selectedCompanyIds.value = [];
-    currentPage.value = 1;
-  } catch (error) {
-    console.error("会社一覧取得エラー:", error);
-    errorMessage.value = "会社一覧を取得できませんでした。";
-  } finally {
-    isLoading.value = false;
+  if (selected.length > 0) {
+    emit("open-selected-companies", selected);
   }
 }
 
-onMounted(() => {
-  loadCompanies();
+// Google Mapsに連携
+function openMap(): void {
+  const selectedIds = new Set(
+    selectedCompanyIds.value,
+  );
+
+  const selectedNames = companies.value
+    .filter(
+      (company) => selectedIds.has(company.id),
+    )
+    .map((company) =>
+      [
+        company.name,
+        company.address1,
+        company.address2,
+      ]
+        .map((value) => value?.trim() ?? "")
+        .filter(Boolean)
+        .join(" "),
+    )
+    .filter(Boolean);
+
+  openGoogleMaps(selectedNames);
+}
+
+// Googleカレンダー予定登録
+function openCalendarModal(): void {
+  const selectedIds = new Set(
+    selectedCompanyIds.value,
+  );
+
+  const selectedNames = companies.value
+    .filter(
+      (company) => selectedIds.has(company.id),
+    )
+    .map(
+      (company) =>
+        company.name?.trim() || "会社名未設定",
+    );
+
+  if (selectedNames.length === 0) {
+    return;
+  }
+
+  calendarCompanyNames.value = selectedNames;
+  calendarModalOpen.value = true;
+}
+
+// 会社一覧の読み込み
+async function initializeCompanies(): Promise<void> {
+  const success = await loadCompanies();
+
+  if (success) {
+    resetPagination();
+  }
+}
+
+// 検索用マスターの再読み込み
+async function reloadSearchMasters(): Promise<boolean> {
+  const success = await refreshSearchMasters();
+
+  if (!success) {
+    return false;
+  }
+
+  if (currentPage.value > totalPages.value) {
+    currentPage.value = totalPages.value;
+  }
+
+  return true;
+}
+
+// 初期読み込み
+onMounted(async () => {
+  await Promise.all([
+    initializeCompanies(),
+    restoreSettings(),
+    restoreLayoutSettings(),
+  ]);
+});
+
+// 旧サムネイルとの互換性
+const dashboardPreview = {
+  columns: [] as string[],
+  rows: [] as string[][],
+  totalCount: 0,
+  loading: false,
+  error: "",
+};
+
+// App.vueへの公開
+defineExpose({
+  toggleFilters,
+  reloadSearchMasters,
+  dashboardPreview,
 });
 </script>
 
 <template>
-  <main class="company-search">
-    <div class="company-search-toolbar">
-      <div class="company-search-controls">
-        <input
-          v-model="keyword"
-          type="search"
-          class="company-search-input"
-          placeholder="会社情報を検索"
+  <div class="company-search-host">
+
+    <!-- 詳細検索パネル -->
+    <Teleport defer to="#company-search-filter-host">
+      <div
+        v-show="filterOpen"
+        class="company-search company-search-filter-container"
+        style="display: contents"
+      >
+        <CompanySearchFilter
+          v-model:filters="filters"
+          :filter-open="filterOpen"
+          :filter-pinned="filterPinned"
+          :visible-prefectures="visiblePrefectures"
+          :available-sales-areas="availableSalesAreas"
+          :available-districts="availableDistricts"
+          :available-ranks="availableRanks"
+          :maintenance-software="maintenanceSoftware"
+          :body-software="bodySoftware"
+          @toggle-pin="togglePin"
+          @change-prefecture="changePrefecture"
+          @change-sales-area="changeSalesArea"
+          @clear-filters="clearFilters"
         />
       </div>
+    </Teleport>
 
-      <div class="company-search-pagination">
-        <div class="company-search-page-size">
-          <label for="company-page-size">表示件数</label>
-          <input
-            id="company-page-size"
-            v-model.number="pageSize"
-            type="number"
-            min="1"
-            step="1"
-            @change="changePageSize"
+    <!-- 通常画面とダッシュボードで共通使用 -->
+    <Teleport
+      :to="companySearchPreviewTarget ?? 'body'"
+      :disabled="!companySearchPreviewTarget"
+    >
+      <main class="company-search">
+
+        <!-- 検索設定エラー -->
+        <div
+          v-if="settingsError"
+          class="company-search-settings-error"
+        >
+          {{ settingsError }}
+        </div>
+
+        <!-- 一覧表示設定エラー -->
+        <div
+          v-if="layoutError"
+          class="company-search-settings-error"
+        >
+          {{ layoutError }}
+        </div>
+
+        <!-- 検索用マスター更新エラー -->
+        <div
+          v-if="masterErrorMessage"
+          class="company-search-settings-error"
+        >
+          {{ masterErrorMessage }}
+        </div>
+
+        <!-- キーワード検索・ページ操作 -->
+        <CompanySearchToolbar
+          v-show="!shareOpen"
+          v-model:keyword="keyword"
+          v-model:search-mode="searchMode"
+          v-model:page-size="pageSize"
+          :current-page="currentPage"
+          :total-pages="totalPages"
+          :display-start="displayStart"
+          :display-end="displayEnd"
+          :total-count="filteredCompanies.length"
+          :selected-count="selectedCompanyIds.length"
+          @open-map="openMap"
+          @open-calendar="openCalendarModal"
+          @open-settings="columnSettingsOpen = true"
+          @open-share="shareOpen = true"
+          @change-page-size="changePageSize"
+          @previous-page="previousPage"
+          @next-page="nextPage"
+          @open-selected-companies="openSelectedCompanies"
+          @clear-selection="clearCompanySelection"
+        />
+
+        <!-- 読み込み中 -->
+        <div
+          v-if="isLoading"
+          class="company-search-message"
+        >
+          会社情報を読み込んでいます...
+        </div>
+
+        <!-- エラー表示 -->
+        <div
+          v-else-if="errorMessage"
+          class="company-search-error"
+        >
+          {{ errorMessage }}
+        </div>
+
+        <template v-else>
+
+          <!-- シェア率ページ -->
+          <CompanyShare
+            v-if="shareOpen"
+            :companies="filteredCompanies"
+            :software-master="softwareMaster"
+            @close="shareOpen = false"
           />
-          <span>件</span>
-        </div>
 
-        <div class="company-search-page-buttons">
-          <button
-            type="button"
-            :disabled="currentPage <= 1"
-            @click="previousPage"
-          >
-            前へ
-          </button>
+          <!-- 会社一覧 -->
+          <CompanySearchTable
+            v-show="!shareOpen"
+            :columns="visibleColumns"
+            v-model:selected-company-ids="selectedCompanyIds"
+            v-model:all-selected="allFilteredSelected"
+            :companies="paginatedCompanies"
+            :format-cell="formatCell"
+            :sort-key="sortKey"
+            :sort-direction="sortDirection"
+            :get-cell-link="getCellLink"
+            @sort="handleSort"
+            @update:columns="reorderVisibleColumns"
+            @resize-column="setColumnWidth"
+            @open-company="openCompany"
+          />
 
-          <span>
-            {{ currentPage }} / {{ totalPages }}
-          </span>
+        </template>
 
-          <button
-            type="button"
-            :disabled="currentPage >= totalPages"
-            @click="nextPage"
-          >
-            次へ
-          </button>
-        </div>
+      </main>
+    </Teleport>
 
-        <div class="company-search-result-info">
-          {{ displayStart.toLocaleString() }}～
-          {{ displayEnd.toLocaleString() }}件 /
-          全 {{ filteredCompanies.length.toLocaleString() }}件
-        </div>
+    <!-- 一覧表示設定モーダル -->
+    <CompanySearchSettings
+      v-model="columnSettingsOpen"
+      :columns="columns"
+      :default-columns="defaultColumns"
+      @save="applyColumnSettings"
+    />
 
-        <span class="company-search-selected">
-          選択中：{{ selectedCompanyIds.length }}社
-        </span>
-      </div>
-    </div>
+    <!-- Googleカレンダー予定登録モーダル -->
+    <GoogleCalendarModal
+      v-model="calendarModalOpen"
+      :company-names="calendarCompanyNames"
+      :user-email="props.userEmail"
+    />
 
-    <div v-if="isLoading" class="company-search-message">
-      会社情報を読み込んでいます...
-    </div>
-
-    <div v-else-if="errorMessage" class="company-search-error">
-      {{ errorMessage }}
-    </div>
-
-    <div v-else class="company-search-table-wrapper">
-      <table class="company-search-table">
-        <thead>
-          <tr>
-            <th class="company-search-checkbox-column">
-              <input
-                v-model="allFilteredSelected"
-                type="checkbox"
-                aria-label="このページの会社をすべて選択"
-                :disabled="paginatedCompanies.length === 0"
-              />
-            </th>
-
-            <th
-              v-for="column in columns"
-              :key="column.key"
-            >
-              {{ column.label }}
-            </th>
-          </tr>
-        </thead>
-
-        <tbody>
-          <tr
-            v-for="company in paginatedCompanies"
-            :key="company.id"
-            @dblclick.stop="openCompany(company)"
-          >
-            <td
-              class="company-search-checkbox-column"
-              @dblclick.stop
-            >
-              <input
-                v-model="selectedCompanyIds"
-                type="checkbox"
-                :value="company.id"
-                :aria-label="`${company.name ?? '会社'}を選択`"
-                @dblclick.stop
-              />
-            </td>
-
-            <td
-              v-for="column in columns"
-              :key="column.key"
-              :title="formatCell(company[column.key], column.key)"
-            >
-              {{ formatCell(company[column.key], column.key) }}
-            </td>
-          </tr>
-
-          <tr v-if="paginatedCompanies.length === 0">
-            <td
-              :colspan="columns.length + 1"
-              class="company-search-empty"
-            >
-              該当する会社がありません。
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </main>
+  </div>
 </template>

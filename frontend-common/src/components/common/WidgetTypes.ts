@@ -1,6 +1,6 @@
 export interface DashboardWidget {
   id: string;
-  type: "notice" | "iframe";
+  type: "notice" | "iframe" | "company-search" | "history-matrix";
   title: string;
   displayMode: "button" | "thumbnail";
   x: number;

@@ -1,0 +1,37 @@
+.company-search-preview {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  cursor: default;
+  background: var(--color-surface);
+}
+
+.company-preview-live-target {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 200%;
+  transform: scale(0.5);
+  transform-origin: top left;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.company-preview-live-target > .company-search {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.company-preview-live-target * {
+  pointer-events: none;
+  cursor: default;
+}

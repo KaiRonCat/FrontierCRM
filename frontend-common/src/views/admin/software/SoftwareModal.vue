@@ -22,6 +22,7 @@ interface Software {
   type?: string;
   purpose?: string;
   sort_no?: number;
+  visible?: boolean;
 }
 
 interface SoftwareForm {
@@ -32,6 +33,7 @@ interface SoftwareForm {
   type: string;
   purpose: SoftwarePurpose;
   sort_no: number;
+  visible: boolean;
 }
 
 const props = withDefaults(
@@ -61,6 +63,7 @@ const form = reactive<SoftwareForm>({
   type: "他社",
   purpose: "整備",
   sort_no: 1,
+  visible: true,
 });
 
 const deleteConfirm = reactive({
@@ -75,6 +78,8 @@ function resetForm() {
   form.type = "他社";
   form.purpose = "整備";
   form.sort_no = props.nextSortNo;
+  form.visible = true;
+
   deleteConfirm.visible = false;
 }
 
@@ -96,6 +101,8 @@ function setEditForm(software: Software) {
   }
 
   form.sort_no = Number(software.sort_no ?? 1);
+  form.visible = software.visible !== false;
+
   deleteConfirm.visible = false;
 }
 
@@ -148,6 +155,7 @@ function save() {
     type: form.type,
     purpose: form.purpose,
     sort_no: Number(form.sort_no),
+    visible: form.visible,
   });
 }
 
@@ -292,6 +300,22 @@ function deleteSoftware() {
               <option value="整備">整備</option>
               <option value="鈑金">鈑金</option>
               <option value="両方">両方</option>
+            </select>
+          </div>
+
+          <!-- プルダウン表示設定 -->
+          <div class="software-modal-field">
+            <label for="software-modal-visible">
+              プルダウン表示
+            </label>
+
+            <select
+              id="software-modal-visible"
+              v-model="form.visible"
+              :disabled="saving"
+            >
+              <option :value="true">表示</option>
+              <option :value="false">非表示</option>
             </select>
           </div>
 

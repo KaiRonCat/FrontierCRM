@@ -1,0 +1,355 @@
+/* ========================================
+   会社一覧のスクロール領域
+======================================== */
+
+.company-search-table-wrapper {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  scrollbar-gutter: stable;
+}
+
+/* ========================================
+   会社一覧テーブル
+======================================== */
+
+.company-search-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* 見出し・データセル共通 */
+.company-search-table th,
+.company-search-table td {
+  max-width: 260px;
+  padding: 11px 14px;
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 縦スクロール時に見出し行を固定 */
+.company-search-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* データセル */
+.company-search-table td {
+  color: var(--color-text);
+}
+
+/* 会社一覧の行 */
+.company-search-table tbody tr {
+  cursor: pointer;
+}
+
+/* マウスを合わせた行 */
+.company-search-table tbody tr:hover {
+  background: #f5f8ff;
+}
+
+/* ========================================
+   外部検索リンク
+======================================== */
+
+/* 会社名・住所・電話番号 */
+.company-search-table .company-search-cell-link {
+  color: #2563eb;
+  font-size: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* 検索済みのリンクも同じ色 */
+.company-search-table .company-search-cell-link:visited {
+  color: #2563eb;
+}
+
+/* マウスを合わせたとき */
+.company-search-table .company-search-cell-link:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* キーボード操作時 */
+.company-search-table .company-search-cell-link:focus-visible {
+  outline: 1px solid #2563eb;
+  outline-offset: 2px;
+  border-radius: 2px;
+  text-decoration: underline;
+}
+
+/* ========================================
+   チェックボックス列
+======================================== */
+
+/* チェックボックス列を左端に固定 */
+.company-search-checkbox-column {
+  position: sticky !important;
+  left: 0;
+  z-index: 6;
+  width: 42px;
+  min-width: 42px;
+  max-width: 42px !important;
+  padding: 8px !important;
+  text-align: center !important;
+  background: var(--color-surface);
+}
+
+/* 見出し行の左上セル */
+.company-search-table thead th.company-search-checkbox-column {
+  z-index: 7;
+  background: var(--color-bg);
+}
+
+/* チェックボックス */
+.company-search-checkbox-column input {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+/* マウスを合わせた行のチェックボックス列 */
+.company-search-table tbody tr:hover .company-search-checkbox-column {
+  background: #f5f8ff;
+}
+
+/* 最終列の右側罫線を除去 */
+.company-search-table th:last-child,
+.company-search-table td:last-child {
+  border-right: none;
+}
+
+/* 最終行の下側罫線を除去 */
+.company-search-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* 検索結果が0件の場合 */
+.company-search-empty {
+  padding: 32px !important;
+  color: var(--color-muted) !important;
+  text-align: center !important;
+}
+
+/* ========================================
+   列のドラッグ＆ドロップ
+======================================== */
+
+/* ドラッグ可能な列ヘッダー */
+.company-search-table th.company-search-column-draggable {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* マウスを重ねたとき */
+.company-search-table th.company-search-column-draggable:hover {
+  background-color: #e2e8f0;
+}
+
+/* ドラッグ開始時 */
+.company-search-table th.company-search-column-draggable:active {
+  cursor: grabbing;
+}
+
+/* ドラッグ中の列ヘッダー */
+.company-search-table th.company-search-column-dragging {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+  opacity: 0.6;
+  cursor: grabbing;
+}
+
+/* 移動先の列の左側に挿入 */
+.company-search-table th.company-search-column-drop-before {
+  background-color: #eff6ff;
+  box-shadow: inset 3px 0 0 #2563eb;
+}
+
+/* 移動先の列の右側に挿入 */
+.company-search-table th.company-search-column-drop-after {
+  background-color: #eff6ff;
+  box-shadow: inset -3px 0 0 #2563eb;
+}
+
+/* チェックボックス列は移動不可 */
+.company-search-table th.company-search-checkbox-column {
+  cursor: default;
+}
+
+/* ========================================
+   列ヘッダーのラベル改行表示
+======================================== */
+
+.company-search-table th {
+  text-align: center;
+  vertical-align: middle;
+  height: auto;
+}
+
+/* ラベルと並び替えボタンの配置 */
+.company-search-column-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* 列ラベル */
+.company-search-table th
+.company-search-column-label {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* ========================================
+   列の並び替え
+======================================== */
+
+/* 昇順・降順ボタンの配置 */
+.company-search-column-sort {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 16px;
+  width: 16px;
+  gap: 0;
+  cursor: default;
+}
+
+/* 昇順・降順ボタン共通 */
+.company-search-sort-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 13px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 3px;
+  background: transparent;
+  color: #94a3b8;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: none;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+/* アイコン */
+.company-search-sort-button svg {
+  display: block;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+/* マウスを合わせたとき */
+.company-search-sort-button:hover {
+  background-color: #dbeafe;
+  color: #2563eb;
+}
+
+/* 現在の並び替え方向 */
+.company-search-sort-button.active {
+  color: #2563eb;
+}
+
+/* 現在の並び替え方向のアイコン */
+.company-search-sort-button.active svg {
+  stroke-width: 3;
+}
+
+/* キーボード操作時 */
+.company-search-sort-button:focus-visible {
+  outline: 1px solid #2563eb;
+  outline-offset: 1px;
+}
+
+/* ========================================
+   列幅変更
+======================================== */
+
+/* 列ヘッダー右端の操作領域 */
+.company-search-column-resize-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 8px;
+  z-index: 2;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 列幅変更位置のガイドライン */
+.company-search-column-resize-handle::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 2px;
+  background: transparent;
+  pointer-events: none;
+}
+
+/* 操作領域にマウスを合わせたとき */
+.company-search-column-resize-handle:hover::after {
+  background: #2563eb;
+}
+
+/* 列幅変更中のガイドライン */
+.company-search-table
+.company-search-column-resizing
+.company-search-column-resize-handle::after {
+  background: #2563eb;
+}
+
+/* 列幅変更中の列ヘッダー */
+.company-search-table th.company-search-column-resizing {
+  background-color: #dbeafe;
+  cursor: col-resize;
+}
+
+/* 列幅変更中は文字選択を禁止 */
+.company-search-table-resizing,
+.company-search-table-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}

@@ -1,0 +1,840 @@
+/* ========================================
+   会社所在地情報
+   ======================================== */
+
+.company-location-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  box-sizing: border-box;
+}
+
+/* ========================================
+   1行目
+   ======================================== */
+
+.location-top-row {
+  display: grid;
+
+  grid-template-columns:
+    minmax(110px, 1.1fr)
+    minmax(80px, 0.8fr)
+    minmax(110px, 1.4fr)
+    minmax(90px, 1fr)
+    minmax(85px, 0.9fr)
+    minmax(65px, 0.7fr)
+    80px;
+
+  gap: 6px;
+
+  width: 100%;
+  min-width: 0;
+
+  align-items: stretch;
+
+  box-sizing: border-box;
+}
+
+/* ========================================
+   住所行
+   ======================================== */
+
+.location-address-row {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(160px, 21%)
+    minmax(160px, 21%);
+
+  gap: 6px;
+
+  width: 100%;
+  min-width: 0;
+
+  align-items: stretch;
+
+  box-sizing: border-box;
+}
+
+.location-address-row-second
+.location-url {
+  grid-column: 2 / 4;
+}
+
+/* ========================================
+   共通フィールド
+   ======================================== */
+
+.location-field {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  border: 1px solid
+    var(--color-border, #d1d5db);
+
+  border-radius: 6px;
+
+  background:
+    var(--color-surface, #ffffff);
+
+  overflow: hidden;
+
+  box-sizing: border-box;
+}
+
+/* ========================================
+   ラベル
+   ======================================== */
+
+.location-label {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 100%;
+  height: 25px;
+
+  margin: 0;
+  padding: 0 4px;
+
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+
+  color:
+    var(--color-text, #374151);
+
+  background:
+    var(--color-bg, #f3f4f6);
+
+  border-bottom: 1px solid
+    var(--color-border, #d1d5db);
+
+  white-space: nowrap;
+
+  box-sizing: border-box;
+}
+
+/* ========================================
+   入力欄
+   ======================================== */
+
+.location-input {
+  display: block;
+
+  flex: 1 1 auto;
+
+  width: 100%;
+  min-width: 0;
+
+  height: 36px;
+  min-height: 36px;
+
+  margin: 0;
+  padding: 0 6px;
+
+  border: none;
+  border-radius: 0;
+
+  outline: none;
+
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: normal;
+
+  text-align: center;
+
+  color:
+    var(--color-text, #111827);
+
+  background:
+    var(--color-surface, #ffffff);
+
+  box-sizing: border-box;
+}
+
+.location-input:focus {
+  box-shadow:
+    inset 0 0 0 1px #2563eb;
+}
+
+.location-input:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.location-input::placeholder {
+  color: #9ca3af;
+}
+
+select.location-input {
+  cursor: pointer;
+
+  padding-left: 4px;
+  padding-right: 4px;
+
+  text-overflow: ellipsis;
+}
+
+select.location-input:disabled {
+  cursor: not-allowed;
+}
+
+/* ========================================
+   読み取り専用
+   ======================================== */
+
+.location-input.location-readonly {
+  background:
+    var(--color-bg, #f3f4f6);
+
+  color:
+    var(--color-text, #374151);
+
+  cursor: default;
+}
+
+.location-input.location-readonly:focus {
+  box-shadow: none;
+}
+
+/* ========================================
+   個別担当者
+   ======================================== */
+
+.location-staff-override {
+  color: #2563eb;
+  font-weight: 500;
+}
+
+.location-staff
+.location-input {
+  font-size: 17px;
+}
+
+/* ========================================
+   入力欄・アイコンボタン
+   ======================================== */
+
+.location-input-group {
+  display: flex;
+
+  align-items: stretch;
+
+  width: 100%;
+  min-width: 0;
+
+  height: 36px;
+
+  box-sizing: border-box;
+}
+
+.location-input-group
+.location-input {
+  flex: 1 1 0;
+
+  width: 0;
+  min-width: 0;
+}
+
+/* ========================================
+   アイコンボタン
+   ======================================== */
+
+.location-icon-button {
+  display: inline-flex;
+
+  flex: 0 0 32px;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 32px;
+  min-width: 32px;
+  height: 36px;
+
+  margin: 0;
+  padding: 0;
+
+  border: none;
+
+  border-left: 1px solid
+    var(--color-border, #d1d5db);
+
+  border-radius: 0;
+
+  color:
+    var(--color-text, #374151);
+
+  background:
+    var(--color-bg, #f3f4f6);
+
+  cursor: pointer;
+
+  box-sizing: border-box;
+
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.location-icon-button svg {
+  display: block;
+
+  width: 17px;
+  height: 17px;
+
+  flex-shrink: 0;
+}
+
+.location-icon-button:hover:not(:disabled) {
+  color: #2563eb;
+  background: #dbeafe;
+}
+
+.location-icon-button:active:not(:disabled) {
+  background: #bfdbfe;
+}
+
+.location-icon-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.location-icon-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -2px;
+}
+
+/* ========================================
+   郵便番号
+   ======================================== */
+
+.location-postal
+.location-input {
+  padding-left: 3px;
+  padding-right: 3px;
+
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========================================
+   住所・URL
+   ======================================== */
+
+.location-address
+.location-input,
+
+.location-url
+.location-input {
+  padding-left: 8px;
+  padding-right: 8px;
+
+  text-align: left;
+}
+
+.location-telephone
+.location-input,
+
+.location-fax
+.location-input {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========================================
+   会社削除ボタン
+   ======================================== */
+
+.location-delete-button {
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 4px;
+
+  width: 100%;
+  min-width: 0;
+  height: 63px;
+
+  margin: 0;
+  padding: 4px;
+
+  border: 1px solid #dc2626;
+  border-radius: 6px;
+
+  background: #dc2626;
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  box-sizing: border-box;
+
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.location-delete-button svg {
+  width: 19px;
+  height: 19px;
+
+  flex-shrink: 0;
+}
+
+.location-delete-button:hover:not(:disabled) {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.location-delete-button:active:not(:disabled) {
+  background: #991b1b;
+}
+
+.location-delete-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   モーダル共通
+   ======================================== */
+
+.location-modal-overlay {
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 20000;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 16px;
+
+  background: rgba(0, 0, 0, 0.4);
+
+  box-sizing: border-box;
+}
+
+.location-modal {
+  display: flex;
+  flex-direction: column;
+
+  width: 480px;
+  max-width: 100%;
+  max-height: 85vh;
+
+  margin: 0;
+  padding: 0;
+
+  border: 1px solid
+    var(--color-border, #d1d5db);
+
+  border-radius: 10px;
+
+  color:
+    var(--color-text, #111827);
+
+  background:
+    var(--color-surface, #ffffff);
+
+  box-shadow:
+    0 12px 36px rgba(0, 0, 0, 0.2);
+
+  overflow: hidden;
+
+  box-sizing: border-box;
+}
+
+/* ========================================
+   モーダルヘッダー
+   ======================================== */
+
+.location-modal-header {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  flex-shrink: 0;
+
+  gap: 12px;
+
+  min-height: 48px;
+
+  padding: 8px 16px;
+
+  background: #1e293b;
+  color: #ffffff;
+
+  font-size: 17px;
+  font-weight: 600;
+
+  box-sizing: border-box;
+}
+
+.location-modal-close {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 28px;
+
+  width: 28px;
+  height: 28px;
+
+  margin: 0;
+  padding: 0;
+
+  border: none;
+  border-radius: 4px;
+
+  background: transparent;
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 400;
+
+  cursor: pointer;
+}
+
+.location-modal-close:hover {
+  background:
+    rgba(255, 255, 255, 0.15);
+}
+
+/* ========================================
+   モーダル本文
+   ======================================== */
+
+.location-modal-body {
+  min-height: 0;
+
+  padding: 20px;
+
+  font-size: 17px;
+  line-height: 1.6;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  overflow-y: auto;
+
+  box-sizing: border-box;
+}
+
+/* ========================================
+   モーダルフッター
+   ======================================== */
+
+.location-modal-footer {
+  display: flex;
+
+  flex-shrink: 0;
+
+  align-items: center;
+  justify-content: flex-end;
+
+  gap: 10px;
+
+  padding: 12px 16px;
+
+  border-top: 1px solid
+    var(--color-border, #d1d5db);
+
+  box-sizing: border-box;
+}
+
+.location-cancel-button,
+.location-confirm-button {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-width: 90px;
+  min-height: 36px;
+
+  margin: 0;
+  padding: 6px 16px;
+
+  border: none;
+  border-radius: 6px;
+
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  box-sizing: border-box;
+
+  transition:
+    background-color 0.15s;
+}
+
+.location-cancel-button {
+  background: #facc15;
+  color: #422006;
+}
+
+.location-cancel-button:hover {
+  background: #eab308;
+}
+
+.location-confirm-button {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.location-confirm-button:hover {
+  background: #15803d;
+}
+
+/* ========================================
+   郵便番号・住所候補
+   ======================================== */
+
+.location-candidate-modal {
+  width: 640px;
+}
+
+.location-candidate-list {
+  display: flex;
+  flex-direction: column;
+
+  gap: 6px;
+
+  min-height: 0;
+  max-height: 55vh;
+
+  padding: 12px;
+
+  overflow-y: auto;
+
+  box-sizing: border-box;
+}
+
+.location-candidate-item {
+  display: flex;
+
+  align-items: center;
+
+  flex-shrink: 0;
+
+  gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+
+  margin: 0;
+  padding: 10px 12px;
+
+  border: 1px solid
+    var(--color-border, #d1d5db);
+
+  border-radius: 6px;
+
+  background:
+    var(--color-surface, #ffffff);
+
+  color:
+    var(--color-text, #111827);
+
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.5;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  box-sizing: border-box;
+
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.location-candidate-item:hover:not(:disabled) {
+  background: #dbeafe;
+  border-color: #93c5fd;
+  color: #1e3a8a;
+}
+
+.location-candidate-item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.location-candidate-postal {
+  flex: 0 0 90px;
+
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+
+  white-space: nowrap;
+}
+
+.location-candidate-address {
+  flex: 1 1 auto;
+
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+/* ========================================
+   独自地区候補
+   ======================================== */
+
+.location-district-area {
+  flex: 0 1 auto;
+
+  margin-left: auto;
+
+  font-size: 13px;
+
+  color:
+    var(--color-text-muted, #6b7280);
+
+  text-align: right;
+}
+
+/* ========================================
+   レスポンシブ
+   ======================================== */
+
+@media (max-width: 1100px) {
+  .location-top-row {
+    grid-template-columns:
+      minmax(105px, 1fr)
+      minmax(75px, 0.8fr)
+      minmax(95px, 1.2fr)
+      minmax(80px, 1fr)
+      minmax(75px, 0.9fr)
+      minmax(60px, 0.7fr)
+      64px;
+  }
+
+  .location-icon-button {
+    flex-basis: 28px;
+
+    width: 28px;
+    min-width: 28px;
+  }
+
+  .location-address-row {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(145px, 21%)
+      minmax(145px, 21%);
+  }
+}
+
+@media (max-width: 900px) {
+  .location-top-row {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr))
+      64px;
+  }
+
+  .location-delete-button {
+    grid-column: 4;
+    grid-row: 1 / 3;
+
+    height: 100%;
+  }
+
+  .location-address-row {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .location-address-row
+  .location-address {
+    grid-column: 1 / -1;
+  }
+
+  .location-address-row-second
+  .location-url {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .location-top-row {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .location-delete-button {
+    grid-column: 1 / -1;
+    grid-row: auto;
+
+    flex-direction: row;
+
+    height: 36px;
+  }
+
+  .location-address-row {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .location-address-row
+  .location-address,
+
+  .location-address-row-second
+  .location-url {
+    grid-column: 1 / -1;
+  }
+
+  .location-modal-overlay {
+    padding: 10px;
+  }
+
+  .location-modal-body {
+    padding: 16px;
+  }
+
+  .location-candidate-item {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .location-candidate-postal {
+    flex-basis: 100%;
+  }
+}

@@ -1,0 +1,229 @@
+/* モーダルの背景 */
+.company-tab-settings-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.4);
+  box-sizing: border-box;
+}
+
+/* モーダル本体 */
+.company-tab-settings-modal {
+  width: 540px;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+  font-size: 17px;
+  box-sizing: border-box;
+}
+
+/* ヘッダー */
+.company-tab-settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.company-tab-settings-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* 閉じるボタン */
+.company-tab-settings-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.company-tab-settings-close:hover {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* 設定内容 */
+.company-tab-settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 20px;
+}
+
+/* 最大タブ数入力欄 */
+.company-tab-settings-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.company-tab-settings-field label {
+  flex: 0 0 110px;
+  white-space: nowrap;
+}
+
+.company-tab-settings-field input {
+  width: 100px;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 17px;
+  text-align: right;
+  box-sizing: border-box;
+}
+
+.company-tab-settings-field input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+/* 現在のタブ数 */
+.company-tab-settings-count {
+  color: var(--color-primary);
+  font-size: 17px;
+}
+
+/* 設定の説明 */
+.company-tab-settings-description {
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.company-tab-settings-description p {
+  margin: 0 0 10px;
+}
+
+.company-tab-settings-description p:first-child {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.company-tab-settings-description p:last-child {
+  margin-bottom: 0;
+}
+
+/* 入力エラー */
+.company-tab-settings-error {
+  margin: 0;
+  color: #dc2626;
+  font-size: 15px;
+}
+
+/* フッター */
+.company-tab-settings-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.company-tab-settings-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+/* 操作ボタン共通 */
+.company-tab-settings-footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 17px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* 初期値に戻す */
+.company-tab-settings-reset {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.company-tab-settings-reset:hover {
+  background: var(--color-bg);
+}
+
+/* キャンセル：黄色 */
+.company-tab-settings-footer .company-tab-settings-cancel {
+  background: #facc15;
+  border-color: #eab308;
+  color: #333333;
+}
+
+.company-tab-settings-cancel:hover {
+  background: #eab308;
+}
+
+/* 保存：青色 */
+.company-tab-settings-footer .company-tab-settings-save {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.company-tab-settings-save:hover {
+  background: #1d4ed8;
+}
+
+/* スマートフォン */
+@media (max-width: 600px) {
+  .company-tab-settings-overlay {
+    padding: 12px;
+  }
+
+  .company-tab-settings-header,
+  .company-tab-settings-body,
+  .company-tab-settings-footer {
+    padding: 16px;
+  }
+
+  .company-tab-settings-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .company-tab-settings-footer button {
+    font-size: 15px;
+  }
+}

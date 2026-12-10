@@ -1,16 +1,17 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from "vue";
-
-// Lucideアイコン
+import { computed, onMounted, ref } from "vue";
 
 import {
-  Building2, // 区・市町村
-  Plus,      // 地区を開く
-  Minus,     // 地区を閉じる
-  Save,      // 保存
-  Trash2,    // 削除
-  Check,     // 選択
-  Unlink,    // 解除
+  Building2,
+  MapPin,
+  Users,
+  Plus,
+  Minus,
+  Save,
+  Trash2,
+  Check,
+  Grip,
+  ArrowRight,
 } from "@lucide/vue";
 
 import {
@@ -19,17 +20,17 @@ import {
   updateSalesArea,
   toggleSalesArea,
   reorderSalesAreas,
-  updateCityArea,
+  updateSalesAreaUser,
+  updateSalesAreaCities,
+  deleteSalesArea,
   toggleCityEnabled,
-  updateCityUser,
-  createChildCity as createChildCityApi,
+  createChildCity,
+  deleteChildCity,
   getCityUsage,
-  deleteChildCity as deleteChildCityApi,
   updatePrefectureSettings,
 } from "../../../data/adminApi";
 
 import PrefSettings from "./components/PrefSettings.vue";
-import AreaList from "./components/AreaList.vue";
 import "./SalesArea.css";
 
 // ========================================
@@ -39,9 +40,6 @@ import "./SalesArea.css";
 type Prefecture = {
   code: string;
   name: string;
-};
-
-type PrefectureRow = Prefecture & {
   visible: boolean;
   sort_order: number;
 };
@@ -50,56 +48,40 @@ type SalesArea = {
   id: string;
   prefecture_code: string;
   name: string;
-  memo?: string;
+  memo: string | null;
   enabled: boolean;
-  sort_order?: number;
+  user_id: string;
+  sort_order: number;
 };
 
 type City = {
   id: string;
-  parent_id: string | null;
   prefecture_code: string;
   base_city_code: string;
+  city_code: string;
   name: string;
   sales_area_id: string;
-  user_id: string;
   enabled: boolean;
 };
 
 type Staff = {
   id: string;
-  code?: string;
+  code: string;
   name: string;
   branch: string;
   enabled: boolean;
-  deleted?: boolean;
-};
-
-type ApiSalesArea = Omit<SalesArea, "memo"> & {
-  memo?: string | null;
-};
-
-type ApiCity = Omit<City, "sales_area_id" | "user_id"> & {
-  sales_area_id: string | null;
-  user_id: string | null;
-};
-
-type ApiStaff = Omit<Staff, "code" | "branch"> & {
-  code?: string | number | null;
-  name_short?: string;
-  branch?: string | null;
-  is_employee?: boolean;
+  is_employee: boolean;
 };
 
 type SalesAreaData = {
-  areas: ApiSalesArea[];
-  prefectures: PrefectureRow[];
-  cities: ApiCity[];
-  staff: ApiStaff[];
+  prefectures: Prefecture[];
+  areas: SalesArea[];
+  cities: City[];
+  staff: Staff[];
 };
 
 // ========================================
-// 基本データ・状態
+// 基本データ
 // ========================================
 
 const prefectures = ref<Prefecture[]>([]);
@@ -107,351 +89,232 @@ const salesAreas = ref<SalesArea[]>([]);
 const cities = ref<City[]>([]);
 const staff = ref<Staff[]>([]);
 
+const visibleCodes = ref<string[]>([]);
+const prefectureOrder = ref<string[]>([]);
+
 const selectedPrefectureCode = ref("");
 const selectedAreaId = ref("");
-const selectedCityId = ref("");
 
-const newAreaName = ref("");
+const selectedCityIds = ref<string[]>([]);
+const expandedCityIds = ref<string[]>([]);
+
+const childInputCityId = ref("");
 const newCityName = ref("");
 
-const editingAreaId = ref("");
-const editingAreaName = ref("");
+const areaName = ref("");
+const newAreaMode = ref(false);
+
+const draggingAreaId = ref("");
+const showAllStaff = ref(false);
 
 const loading = ref(false);
 const saving = ref(false);
+
 const errorMessage = ref("");
 
-const expandedCityId = ref("");
-
 // ========================================
-// APIデータ変換
+// データ変換
 // ========================================
 
-function normalizeArea(area: ApiSalesArea): SalesArea {
+function normalizeArea(area: SalesArea): SalesArea {
   return {
+    ...area,
     id: String(area.id),
     prefecture_code: String(area.prefecture_code),
-    name: area.name,
-    memo: area.memo ?? undefined,
+    user_id: String(area.user_id ?? ""),
+    memo: area.memo ?? null,
     enabled: area.enabled === true,
     sort_order: Number(area.sort_order ?? 0),
   };
 }
 
-function normalizeCity(city: ApiCity): City {
+function normalizeCity(city: City): City {
   return {
+    ...city,
     id: String(city.id),
-    parent_id: city.parent_id
-      ? String(city.parent_id)
-      : null,
     prefecture_code: String(city.prefecture_code),
     base_city_code: String(city.base_city_code ?? ""),
-    name: city.name,
-    sales_area_id: city.sales_area_id
-      ? String(city.sales_area_id)
-      : "",
-    user_id: city.user_id
-      ? String(city.user_id)
-      : "",
+    city_code: String(city.city_code ?? ""),
+    sales_area_id: String(city.sales_area_id ?? ""),
     enabled: city.enabled === true,
   };
 }
 
-function normalizeStaff(person: ApiStaff): Staff {
+function normalizeStaff(person: Staff): Staff {
   return {
+    ...person,
     id: String(person.id),
     code: String(person.code ?? ""),
-    name: person.name,
     branch: String(person.branch ?? "").trim(),
     enabled: person.enabled === true,
-    deleted: person.deleted === true,
+    is_employee: person.is_employee === true,
   };
 }
 
-function showError(error: unknown, fallback: string) {
+function showError(error: unknown) {
   console.error(error);
 
   errorMessage.value =
-    error instanceof Error && error.message
+    error instanceof Error
       ? error.message
-      : fallback;
+      : "処理に失敗しました。";
 }
 
 // ========================================
-// 都道府県共通設定
+// 表示データ
 // ========================================
 
-const visibleCodes = ref<string[]>([]);
-const prefectureOrder = ref<string[]>([]);
-
-// 都道府県の表示順を適用
-function orderedPrefectures(): Prefecture[] {
-  const byCode = new Map(
-    prefectures.value.map((p) => [p.code, p])
-  );
-
-  const result = prefectureOrder.value
-    .map((code) => byCode.get(code))
-    .filter((p): p is Prefecture => Boolean(p));
-
-  for (const prefecture of prefectures.value) {
-    if (!prefectureOrder.value.includes(prefecture.code)) {
-      result.push(prefecture);
-    }
-  }
-
-  return result;
-}
-
-// 表示対象の都道府県
-const visiblePrefectures = computed(() =>
-  orderedPrefectures().filter((p) =>
-    visibleCodes.value.includes(p.code)
-  )
-);
-
-// 都道府県設定の保存
-async function savePrefSettings(settings: {
-  visibleCodes: string[];
-  prefectureOrder: string[];
-}) {
-  saving.value = true;
-  errorMessage.value = "";
-
-  try {
-    const validCodes = new Set(
-      prefectures.value.map((p) => p.code)
-    );
-
-    const nextVisibleCodes = settings.visibleCodes.filter(
-      (code) => validCodes.has(code)
-    );
-
-    const nextOrder = settings.prefectureOrder.filter(
-      (code) => validCodes.has(code)
-    );
-
-    for (const prefecture of prefectures.value) {
-      if (!nextOrder.includes(prefecture.code)) {
-        nextOrder.push(prefecture.code);
-      }
-    }
-
-    await updatePrefectureSettings<{ success: boolean }>(
-      nextOrder.map((code, index) => ({
-        code,
-        visible: nextVisibleCodes.includes(code),
-        sort_order: index,
-      }))
-    );
-
-    visibleCodes.value = nextVisibleCodes;
-    prefectureOrder.value = nextOrder;
-  } catch (error) {
-    showError(
-      error,
-      "都道府県設定を保存できませんでした。"
-    );
-
-    throw error;
-  } finally {
-    saving.value = false;
-  }
-}
-
-// ========================================
-// 市町村コード順
-// ========================================
-
-function compareCityCode(a: City, b: City) {
-  const codeA = a.base_city_code?.trim() ?? "";
-  const codeB = b.base_city_code?.trim() ?? "";
-
-  if (!codeA && !codeB) {
-    return a.name.localeCompare(b.name, "ja");
-  }
-
-  if (!codeA) return 1;
-  if (!codeB) return -1;
-
-  return (
-    codeA.localeCompare(codeB, "ja", { numeric: true }) ||
-    a.name.localeCompare(b.name, "ja")
-  );
-}
-
-// ========================================
-// 営業エリア・市町村の表示データ
-// ========================================
-
-// 選択中の都道府県に属する営業エリア
 const filteredAreas = computed(() =>
   salesAreas.value
     .filter(
       (area) =>
-        area.prefecture_code === selectedPrefectureCode.value
+        area.prefecture_code ===
+        selectedPrefectureCode.value
     )
-    .sort((a, b) => {
-      const orderA = a.sort_order ?? 9999;
-      const orderB = b.sort_order ?? 9999;
-
-      return (
-        orderA - orderB ||
+    .sort(
+      (a, b) =>
+        a.sort_order - b.sort_order ||
         a.name.localeCompare(b.name, "ja")
-      );
-    })
+    )
 );
 
-// 選択中の営業エリア
+const filteredCities = computed(() =>
+  cities.value
+    .filter(
+      (city) =>
+        city.prefecture_code ===
+        selectedPrefectureCode.value
+    )
+    .sort((a, b) =>
+      a.city_code.localeCompare(b.city_code)
+    )
+);
+
+const rootCities = computed(() =>
+  filteredCities.value.filter(
+    (city) =>
+      city.city_code === city.base_city_code
+  )
+);
+
 const selectedArea = computed(() =>
   filteredAreas.value.find(
     (area) => area.id === selectedAreaId.value
   )
 );
 
-// 選択中の営業エリアに所属する市町村と親市町村
-const areaCities = computed(() => {
+const assignedCityIds = computed(() => {
   if (!selectedAreaId.value) return [];
 
-  const assignedCities = cities.value.filter(
-    (city) =>
-      city.prefecture_code === selectedPrefectureCode.value &&
-      city.sales_area_id === selectedAreaId.value
-  );
-
-  const includedIds = new Set(
-    assignedCities.map((city) => city.id)
-  );
-
-  for (const city of assignedCities) {
-    let parentId = city.parent_id;
-
-    while (parentId) {
-      if (includedIds.has(parentId)) break;
-
-      const parent = cities.value.find(
-        (item) =>
-          item.id === parentId &&
-          item.prefecture_code === selectedPrefectureCode.value
-      );
-
-      if (!parent) break;
-
-      includedIds.add(parent.id);
-      parentId = parent.parent_id;
-    }
-  }
-
-  return cities.value
-    .filter((city) => includedIds.has(city.id))
-    .sort(compareCityCode);
-});
-
-// 営業エリア未所属の市町村
-const unassignedCities = computed(() =>
-  cities.value
+  return filteredCities.value
     .filter(
       (city) =>
-        city.prefecture_code === selectedPrefectureCode.value &&
-        !city.sales_area_id
+        city.sales_area_id === selectedAreaId.value
     )
-    .sort(compareCityCode)
-);
+    .map((city) => city.id);
+});
 
-// 選択中の市町村
-const selectedCity = computed(() =>
-  cities.value.find(
-    (city) => city.id === selectedCityId.value
-  )
-);
+const assignmentChanged = computed(() => {
+  const original = [...assignedCityIds.value].sort();
+  const current = [...selectedCityIds.value].sort();
 
-// 営業エリアに表示する親市町村
-const rootCities = computed(() =>
-  areaCities.value.filter(
-    (city) =>
-      !city.parent_id ||
-      !areaCities.value.some(
-        (parent) => parent.id === city.parent_id
-      )
-  )
-);
-
-// 指定した市町村に属する地区
-function cityChildren(parentId: string) {
-  return areaCities.value.filter(
-    (city) => city.parent_id === parentId
+  return (
+    JSON.stringify(original) !==
+    JSON.stringify(current)
   );
-}
+});
 
-// 担当者として選択可能な社員
-const availableStaff = computed(() =>
-  staff.value
-    .filter(
-      (person) =>
-        person.enabled === true &&
-        person.deleted !== true
-    )
-    .sort((a, b) => {
-      const codeA = a.code?.trim() ?? "";
-      const codeB = b.code?.trim() ?? "";
-
-      if (!codeA && !codeB) return 0;
-      if (!codeA) return 1;
-      if (!codeB) return -1;
-
-      return codeA.localeCompare(
-        codeB,
-        "ja",
-        { numeric: true }
-      );
-    })
-);
-
-// 都道府県別の担当者候補
 const staffBranchesByPrefecture: Record<string, string[]> = {
   "43": ["本社", "熊本営業所"],
   "45": ["宮崎営業所"],
   "46": ["鹿児島営業所"],
 };
 
-const showAllStaffValue = "__show_all_staff__";
-const expandedStaffCityIds = ref(new Set<string>());
+const staffOptions = computed(() => {
+  const branches =
+    staffBranchesByPrefecture[
+      selectedPrefectureCode.value
+    ];
 
-function canShowAllStaff(city: City) {
-  return Boolean(staffBranchesByPrefecture[city.prefecture_code]) &&
-    !expandedStaffCityIds.value.has(city.id);
-}
-
-function staffOptions(city: City) {
-  const branches = staffBranchesByPrefecture[city.prefecture_code];
-  const options = !branches || expandedStaffCityIds.value.has(city.id)
-    ? [...availableStaff.value]
-    : availableStaff.value.filter((person) =>
-        branches.includes(person.branch) || person.id === city.user_id
-      );
-
-  // 現在の担当者は候補から外れていても表示する
-  if (city.user_id && !options.some((person) => person.id === city.user_id)) {
-    const assigned = staff.value.find((person) => person.id === city.user_id);
-    if (assigned) {
-      options.push(assigned);
-    } else {
-      options.push({ id: city.user_id, name: "登録済み担当者（情報なし）", branch: "", enabled: false });
+  return staff.value.filter((person) => {
+    if (
+      person.id === selectedArea.value?.user_id
+    ) {
+      return true;
     }
-  }
-  return options;
+
+    if (!person.enabled || !person.is_employee) {
+      return false;
+    }
+
+    if (showAllStaff.value || !branches) {
+      return true;
+    }
+
+    return branches.some((branch) =>
+      person.branch.includes(branch)
+    );
+  });
+});
+
+function cityChildren(city: City): City[] {
+  return filteredCities.value.filter(
+    (item) =>
+      item.base_city_code === city.base_city_code &&
+      item.city_code !== item.base_city_code
+  );
 }
 
-// 営業エリア名の取得
-function getAreaName(areaId: string) {
+function hasChildren(city: City): boolean {
+  return cityChildren(city).length > 0;
+}
+
+function areaCityCount(area: SalesArea): number {
+  return filteredCities.value.filter(
+    (city) => city.sales_area_id === area.id
+  ).length;
+}
+
+function areaLabel(city: City): string {
+  if (!city.sales_area_id) return "";
+
   return (
-    salesAreas.value.find((area) => area.id === areaId)?.name ??
-    "不明な営業エリア"
+    salesAreas.value.find(
+      (area) => area.id === city.sales_area_id
+    )?.name ?? ""
+  );
+}
+
+function assignedElsewhere(city: City): boolean {
+  return Boolean(
+    city.sales_area_id &&
+    city.sales_area_id !== selectedAreaId.value
+  );
+}
+
+function citySelected(city: City): boolean {
+  return selectedCityIds.value.includes(city.id);
+}
+
+function canSelectCity(city: City): boolean {
+  if (
+    loading.value ||
+    saving.value ||
+    !selectedArea.value?.enabled ||
+    assignedElsewhere(city) ||
+    hasChildren(city)
+  ) {
+    return false;
+  }
+
+  return (
+    city.enabled ||
+    city.sales_area_id === selectedAreaId.value
   );
 }
 
 // ========================================
-// 共通APIデータ取得
+// データ取得
 // ========================================
 
 async function loadData() {
@@ -459,1050 +322,1098 @@ async function loadData() {
   errorMessage.value = "";
 
   try {
-    const data = await getSalesAreas<SalesAreaData>();
+    const data =
+      await getSalesAreas<SalesAreaData>();
 
-    salesAreas.value = data.areas.map(normalizeArea);
-    cities.value = data.cities.map(normalizeCity);
-    staff.value = data.staff.map(normalizeStaff);
+    prefectures.value = data.prefectures.map(
+      (item) => ({
+        ...item,
+        code: String(item.code),
+      })
+    );
 
-    prefectures.value = data.prefectures.map((item) => ({
-      code: String(item.code),
-      name: item.name,
-    }));
+    salesAreas.value =
+      data.areas.map(normalizeArea);
 
-    visibleCodes.value = data.prefectures
-      .filter((item) => item.visible === true)
-      .map((item) => String(item.code));
+    cities.value =
+      data.cities.map(normalizeCity);
 
-    prefectureOrder.value = [...data.prefectures]
+    staff.value =
+      data.staff.map(normalizeStaff);
+
+    visibleCodes.value = prefectures.value
+      .filter((item) => item.visible)
+      .map((item) => item.code);
+
+    prefectureOrder.value = [
+      ...prefectures.value,
+    ]
       .sort(
         (a, b) =>
-          Number(a.sort_order) - Number(b.sort_order)
+          a.sort_order - b.sort_order
       )
-      .map((item) => String(item.code));
+      .map((item) => item.code);
 
     if (
-      !visiblePrefectures.value.some(
-        (p) => p.code === selectedPrefectureCode.value
+      !visibleCodes.value.includes(
+        selectedPrefectureCode.value
       )
     ) {
       selectedPrefectureCode.value =
-        visiblePrefectures.value[0]?.code ?? "";
-
-      changePrefecture();
+        prefectureOrder.value.find((code) =>
+          visibleCodes.value.includes(code)
+        ) ?? "";
     }
 
     if (
       selectedAreaId.value &&
-      !salesAreas.value.some(
-        (area) => area.id === selectedAreaId.value
-      )
+      !selectedArea.value
     ) {
       selectedAreaId.value = "";
-      selectedCityId.value = "";
-      editingAreaId.value = "";
+    }
+
+    selectedCityIds.value = [
+      ...assignedCityIds.value,
+    ];
+
+    if (selectedArea.value) {
+      areaName.value = selectedArea.value.name;
     }
   } catch (error) {
-    showError(
-      error,
-      "営業エリア管理データを読み込めませんでした。"
-    );
+    showError(error);
   } finally {
     loading.value = false;
   }
 }
 
 // ========================================
-// 都道府県・営業エリア・市町村の選択
+// 共通更新処理
 // ========================================
 
-function changePrefecture() {
-  expandedStaffCityIds.value.clear();
-  selectedAreaId.value = "";
-  selectedCityId.value = "";
-  editingAreaId.value = "";
-}
-
-function selectCity(cityId: string) {
-  selectedCityId.value = cityId;
-}
-
-// ========================================
-// 営業エリア管理
-// ========================================
-
-// 営業エリアの編集対象を選択
-function selectAreaForEdit(area: SalesArea) {
-  selectedAreaId.value = area.id;
-  selectedCityId.value = "";
-  editingAreaId.value = area.id;
-  editingAreaName.value = area.name;
-  newAreaName.value = "";
-}
-
-// 新規営業エリアの入力状態にする
-function startNewArea() {
-  selectedAreaId.value = "";
-  selectedCityId.value = "";
-  editingAreaId.value = "";
-  editingAreaName.value = "";
-  newAreaName.value = "";
-  errorMessage.value = "";
-}
-
-// 営業エリアの新規登録
-async function createArea() {
-  const name = newAreaName.value.trim();
-
-  if (!name || !selectedPrefectureCode.value) return;
-
-  if (filteredAreas.value.some((area) => area.name === name)) {
-    errorMessage.value =
-      "同じ名前の営業エリアが既に存在します。";
-    return;
-  }
-
-  saving.value = true;
-  errorMessage.value = "";
-
-  try {
-    const result = await createSalesArea<{
-      area: ApiSalesArea;
-    }>({
-      prefecture_code: selectedPrefectureCode.value,
-      name,
-    });
-
-    const area = normalizeArea(result.area);
-
-    salesAreas.value.push(area);
-
-    selectedAreaId.value = area.id;
-    selectedCityId.value = "";
-    editingAreaId.value = area.id;
-    editingAreaName.value = area.name;
-    newAreaName.value = "";
-  } catch (error) {
-    showError(
-      error,
-      "営業エリアを登録できませんでした。"
-    );
-  } finally {
-    saving.value = false;
-  }
-}
-
-// 営業エリア名の変更
-async function saveArea(area: SalesArea) {
-  const name = editingAreaName.value.trim();
-
-  if (!name) {
-    errorMessage.value = "営業エリア名を入力してください。";
-    return;
-  }
-
-  if (
-    filteredAreas.value.some(
-      (item) => item.id !== area.id && item.name === name
-    )
-  ) {
-    errorMessage.value =
-      "同じ名前の営業エリアが既に存在します。";
-    return;
-  }
-
-  saving.value = true;
-  errorMessage.value = "";
-
-  try {
-    const result = await updateSalesArea<{
-      area: ApiSalesArea;
-    }>(area.id, {
-      name,
-      memo: area.memo ?? null,
-    });
-
-    Object.assign(area, normalizeArea(result.area));
-  } catch (error) {
-    showError(
-      error,
-      "営業エリア名を変更できませんでした。"
-    );
-  } finally {
-    saving.value = false;
-  }
-}
-
-// ドラッグによる営業エリアの並び替え
-async function reorderArea(
-  draggedArea: SalesArea,
-  targetArea: SalesArea
+async function runAction(
+  action: () => Promise<void>
 ) {
-  if (draggedArea.id === targetArea.id) return;
-
-  const areas = [...filteredAreas.value];
-
-  const fromIndex = areas.findIndex(
-    (item) => item.id === draggedArea.id
-  );
-
-  const toIndex = areas.findIndex(
-    (item) => item.id === targetArea.id
-  );
-
-  if (fromIndex < 0 || toIndex < 0) return;
-
-  const [movedArea] = areas.splice(fromIndex, 1);
-
-  if (!movedArea) return;
-
-  areas.splice(toIndex, 0, movedArea);
+  if (saving.value || loading.value) return;
 
   saving.value = true;
   errorMessage.value = "";
 
   try {
-    await reorderSalesAreas<{ success: boolean }>(
-      areas.map((item) => item.id)
-    );
-
-    areas.forEach((item, index) => {
-      item.sort_order = index;
-    });
+    await action();
   } catch (error) {
-    showError(
-      error,
-      "営業エリアの並び替えに失敗しました。"
-    );
+    showError(error);
   } finally {
     saving.value = false;
   }
 }
 
-// 営業エリアの有効・無効切り替え
-async function toggleArea(area: SalesArea) {
-  errorMessage.value = "";
+function confirmDiscard(): boolean {
+  if (!assignmentChanged.value) return true;
 
-  try {
-    const newEnabled = !area.enabled;
-
-    await toggleSalesArea(area.id, newEnabled);
-
-    area.enabled = newEnabled;
-  } catch (error) {
-    showError(
-      error,
-      "営業エリアを更新できませんでした。"
-    );
-  }
-}
-
-// ========================================
-// 市町村・地区管理
-// ========================================
-
-// 子の地区を持つ市町村かどうか
-function hasChildren(city: City) {
-  return cities.value.some(
-    (item) => item.parent_id === city.id
+  return window.confirm(
+    "未反映の振分があります。破棄してよろしいですか？"
   );
 }
 
-// 市町村を別の営業エリアへ移動
-async function addCityToArea(city: City) {
-  if (!selectedAreaId.value) return;
-
-  if (hasChildren(city)) {
-    errorMessage.value =
-      "地区を持つ市町村は営業エリアに割り当てできません。";
-    return;
-  }
-
-  const targetAreaId = selectedAreaId.value;
-
-  if (city.sales_area_id === targetAreaId) return;
-
-  if (city.sales_area_id) {
-    const oldAreaName = getAreaName(city.sales_area_id);
-
-    const confirmed = window.confirm(
-      `「${city.name}」は現在「${oldAreaName}」に所属しています。\n「${selectedArea.value?.name}」へ移動しますか？`
-    );
-
-    if (!confirmed) return;
-  }
-
-  errorMessage.value = "";
-
-  try {
-    await updateCityArea(city.id, targetAreaId);
-
-    city.sales_area_id = targetAreaId;
-    selectedCityId.value = city.id;
-  } catch (error) {
-    showError(
-      error,
-      "市町村を移動できませんでした。"
-    );
-  }
-}
-
-// 営業エリアから解除して未所属にする
-async function removeCityFromArea(city: City) {
-  if (!city.sales_area_id) return;
-
-  if (hasChildren(city)) {
-    errorMessage.value =
-      "地区を持つ親市町村は営業エリアに所属できません。";
-    return;
-  }
-
-  errorMessage.value = "";
-
-  try {
-    await updateCityArea(city.id, null);
-
-    city.sales_area_id = "";
-    selectedCityId.value = "";
-  } catch (error) {
-    showError(
-      error,
-      "営業エリアから解除できませんでした。"
-    );
-  }
-}
-
-// 市町村・地区の有効・無効切り替え
-async function toggleCity(city: City) {
-  if (hasChildren(city)) {
-    errorMessage.value =
-      "地区を持つ市町村の状態は変更できません。";
-    return;
-  }
-
-  errorMessage.value = "";
-
-  try {
-    const newEnabled = !city.enabled;
-
-    await toggleCityEnabled(city.id, newEnabled);
-
-    city.enabled = newEnabled;
-  } catch (error) {
-    showError(
-      error,
-      "市町村の状態を更新できませんでした。"
-    );
-  }
-}
-
-// 選択した市町村の下に地区を追加
-async function createChildCity() {
-  const name = newCityName.value.trim();
-  const parent = selectedCity.value;
-
-  if (!name || !parent) return;
-
-  if (parent.parent_id) {
-    errorMessage.value =
-      "地区の下に、さらに地区を作成することはできません。";
-    return;
-  }
-
-  saving.value = true;
-  errorMessage.value = "";
-
-  try {
-    const result = await createChildCityApi<{
-      city: ApiCity;
-    }>(parent.id, name);
-
-    parent.sales_area_id = "";
-    parent.enabled = false;
-
-    cities.value.push(normalizeCity(result.city));
-
-    newCityName.value = "";
-  } catch (error) {
-    showError(
-      error,
-      "地区を登録できませんでした。"
-    );
-  } finally {
-    saving.value = false;
-  }
-}
-
-// 子の地区を削除
-async function deleteChildCity(city: City) {
-  if (!city.parent_id) {
-    errorMessage.value = "親の市町村は削除できません。";
-    return;
-  }
-
-  if (hasChildren(city)) {
-    errorMessage.value =
-      "下位の地区があるため、この地区は削除できません。";
-    return;
-  }
-
-  if (saving.value) return;
-
-  saving.value = true;
-  errorMessage.value = "";
-
-  try {
-    const result = await getCityUsage<{
-      usage_count: number;
-    }>(city.id);
-
-    const usageCount = Number(result.usage_count);
-
-    if (usageCount > 0) {
-      window.alert(
-        `「${city.name}」は会社情報で${usageCount}件使用されています。\n使用中のため削除できません。`
-      );
-      return;
-    }
-
-    const confirmed = window.confirm(
-      `「${city.name}」を削除してよろしいですか？\nこの操作は取り消せません。`
-    );
-
-    if (!confirmed) return;
-
-    await deleteChildCityApi<{ success: boolean }>(
-      city.id
-    );
-
-    const parentId = city.parent_id;
-
-    cities.value = cities.value.filter(
-      (item) => item.id !== city.id
-    );
-
-    const parent = cities.value.find(
-      (item) => item.id === parentId
-    );
-
-    if (parent && !hasChildren(parent)) {
-      parent.enabled = true;
-    }
-
-    if (selectedCityId.value === city.id) {
-      selectedCityId.value = "";
-    }
-  } catch (error) {
-    showError(
-      error,
-      "地区の使用件数確認または削除に失敗しました。"
-    );
-  } finally {
-    saving.value = false;
-  }
-}
-
 // ========================================
-// 担当者管理
+// 都道府県設定
 // ========================================
 
-async function assignUser(city: City, userId: string) {
-  errorMessage.value = "";
+function changePrefecture(code: string) {
+  if (saving.value || loading.value) return;
+  if (!confirmDiscard()) return;
 
-  try {
-    await updateCityUser(
-      city.id,
-      userId || null
-    );
+  selectedPrefectureCode.value = code;
+  selectedAreaId.value = "";
+  selectedCityIds.value = [];
+  expandedCityIds.value = [];
 
-    city.user_id = userId;
-  } catch (error) {
-    showError(
-      error,
-      "担当者を更新できませんでした。"
-    );
-  }
-}
-
-// ========================================
-// 画面固有の表示・操作
-// ========================================
-
-// 営業エリアの編集状態
-const isEditingArea = computed(() =>
-  Boolean(editingAreaId.value)
-);
-
-// 入力欄に表示する営業エリア名
-const areaName = computed(() =>
-  isEditingArea.value
-    ? editingAreaName.value
-    : newAreaName.value
-);
-
-// 未所属の市町村のうち、現在の営業エリアに表示されていないもの
-const availableCities = computed(() =>
-  unassignedCities.value.filter(
-    (city) =>
-      !areaCities.value.some(
-        (areaCity) => areaCity.id === city.id
-      )
-  )
-);
-
-// 未所属一覧に表示する親市町村
-const availableRootCities = computed(() =>
-  availableCities.value.filter(
-    (city) =>
-      !city.parent_id ||
-      !availableCities.value.some(
-        (parent) => parent.id === city.parent_id
-      )
-  )
-);
-
-// 未所属一覧で指定した市町村に属する地区
-function availableCityChildren(parentId: string) {
-  return availableCities.value.filter(
-    (city) => city.parent_id === parentId
-  );
-}
-
-// 営業エリア名の入力値更新
-function updateAreaName(value: string) {
-  if (isEditingArea.value) {
-    editingAreaName.value = value;
-  } else {
-    newAreaName.value = value;
-  }
-}
-
-// 営業エリア選択
-function handleSelectArea(area: SalesArea) {
-  selectAreaForEdit(area);
-}
-
-// 営業エリアの新規登録・変更保存
-async function handleSaveArea() {
-  if (editingAreaId.value) {
-    const area = salesAreas.value.find(
-      (item) => item.id === editingAreaId.value
-    );
-
-    if (area) {
-      await saveArea(area);
-    }
-  } else {
-    await createArea();
-  }
-}
-
-// 営業エリアの並び替え
-function handleReorderArea(
-  draggedArea: SalesArea,
-  targetArea: SalesArea
-) {
-  void reorderArea(draggedArea, targetArea);
-}
-
-// 地区入力欄の開閉
-function toggleChildInput(city: City) {
-  if (city.parent_id) return;
-
-  if (expandedCityId.value === city.id) {
-    expandedCityId.value = "";
-    newCityName.value = "";
-    return;
-  }
-
-  expandedCityId.value = city.id;
+  childInputCityId.value = "";
   newCityName.value = "";
-  selectCity(city.id);
+
+  areaName.value = "";
+  newAreaMode.value = false;
+  showAllStaff.value = false;
 }
 
-// 地区の新規登録
-async function handleCreateChild(city: City) {
-  if (city.parent_id) return;
-
-  selectCity(city.id);
-  await createChildCity();
-
-  if (!newCityName.value.trim()) {
-    expandedCityId.value = "";
-  }
-}
-
-// 担当者の割り当て
-async function handleAssignUser(city: City, event: Event) {
-  const target = event.target as HTMLSelectElement;
-  if (target.value === showAllStaffValue) {
-    expandedStaffCityIds.value.add(city.id);
-    await nextTick();
-    target.value = city.user_id || "";
-    return;
-  }
-  await assignUser(city, target.value);
-  target.value = city.user_id || "";
-}
-
-// 地区の削除
-async function handleDeleteChild(city: City) {
-  await deleteChildCity(city);
-}
-
-// 都道府県設定の保存
 async function handleSavePrefSettings(settings: {
   visibleCodes: string[];
   prefectureOrder: string[];
 }) {
-  try {
-    await savePrefSettings(settings);
+  if (!confirmDiscard()) return;
 
-    if (!visibleCodes.value.includes(selectedPrefectureCode.value)) {
-      const nextCode =
-        prefectureOrder.value.find((code) =>
-          visibleCodes.value.includes(code)
-        ) ?? "";
-
-      selectedPrefectureCode.value = nextCode;
-      changePrefecture();
-    }
-  } catch (error) {
-    console.error(
-      "都道府県設定の保存に失敗しました:",
-      error
+  await runAction(async () => {
+    await updatePrefectureSettings(
+      settings.prefectureOrder.map(
+        (code, index) => ({
+          code,
+          visible:
+            settings.visibleCodes.includes(code),
+          sort_order: index,
+        })
+      )
     );
-  }
+
+    await loadData();
+  });
 }
 
 // ========================================
-// 画面初期化
+// 営業エリア選択・新規登録
 // ========================================
 
-onMounted(async () => {
-  await loadData();
-});
+function selectArea(area: SalesArea) {
+  if (saving.value || loading.value) return;
+  if (selectedAreaId.value === area.id) return;
+  if (!confirmDiscard()) return;
+
+  selectedAreaId.value = area.id;
+  areaName.value = area.name;
+  newAreaMode.value = false;
+
+  selectedCityIds.value = [
+    ...assignedCityIds.value,
+  ];
+}
+
+function startNewArea() {
+  if (saving.value || loading.value) return;
+  if (!confirmDiscard()) return;
+
+  selectedAreaId.value = "";
+  selectedCityIds.value = [];
+
+  areaName.value = "";
+  newAreaMode.value = true;
+}
+
+async function saveArea() {
+  const name = areaName.value.trim();
+
+  if (!name || !selectedPrefectureCode.value) {
+    return;
+  }
+
+  await runAction(async () => {
+    if (newAreaMode.value) {
+      const result =
+        await createSalesArea<{
+          area: SalesArea;
+        }>({
+          prefecture_code:
+            selectedPrefectureCode.value,
+          name,
+        });
+
+      const area = normalizeArea(result.area);
+
+      salesAreas.value.push(area);
+
+      selectedAreaId.value = area.id;
+      selectedCityIds.value = [];
+      newAreaMode.value = false;
+      areaName.value = area.name;
+    } else if (selectedArea.value) {
+      const area = selectedArea.value;
+
+      const result =
+        await updateSalesArea<{
+          area: SalesArea;
+        }>(area.id, {
+          name,
+          memo: area.memo,
+        });
+
+      Object.assign(
+        area,
+        normalizeArea(result.area)
+      );
+
+      areaName.value = area.name;
+    }
+  });
+}
+
+// ========================================
+// 営業エリア削除
+// ========================================
+
+async function removeArea(area: SalesArea) {
+  if (!confirmDiscard()) return;
+
+  if (
+    !window.confirm(
+      `${area.name}を削除します。\n` +
+      "所属する市町村・独自地区は未振分に戻ります。\n" +
+      "よろしいですか？"
+    )
+  ) {
+    return;
+  }
+
+  await runAction(async () => {
+    await deleteSalesArea(area.id);
+
+    if (selectedAreaId.value === area.id) {
+      selectedAreaId.value = "";
+      selectedCityIds.value = [];
+      areaName.value = "";
+    }
+
+    await loadData();
+  });
+}
+
+// ========================================
+// 営業エリア有効・無効
+// ========================================
+
+async function changeAreaEnabled(area: SalesArea) {
+  if (!confirmDiscard()) return;
+
+  await runAction(async () => {
+    const result =
+      await toggleSalesArea<{
+        area: SalesArea;
+      }>(area.id, !area.enabled);
+
+    Object.assign(
+      area,
+      normalizeArea(result.area)
+    );
+
+    selectedCityIds.value = [
+      ...assignedCityIds.value,
+    ];
+  });
+}
+
+// ========================================
+// 営業エリア並び替え
+// ========================================
+
+function startAreaDrag(
+  area: SalesArea,
+  event: DragEvent
+) {
+  if (saving.value || loading.value) {
+    event.preventDefault();
+    return;
+  }
+
+  draggingAreaId.value = area.id;
+
+  event.dataTransfer?.setData(
+    "text/plain",
+    area.id
+  );
+
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = "move";
+  }
+}
+
+async function dropArea(target: SalesArea) {
+  const sourceId = draggingAreaId.value;
+  draggingAreaId.value = "";
+
+  if (!sourceId || sourceId === target.id) {
+    return;
+  }
+
+  const areas = [...filteredAreas.value];
+
+  const fromIndex = areas.findIndex(
+    (area) => area.id === sourceId
+  );
+
+  const toIndex = areas.findIndex(
+    (area) => area.id === target.id
+  );
+
+  if (fromIndex < 0 || toIndex < 0) return;
+
+  const [moved] = areas.splice(fromIndex, 1);
+
+  if (!moved) return;
+
+  areas.splice(toIndex, 0, moved);
+
+  await runAction(async () => {
+    await reorderSalesAreas(
+      areas.map((area) => area.id)
+    );
+
+    areas.forEach((area, index) => {
+      area.sort_order = index;
+    });
+  });
+}
+
+// ========================================
+// 市町村の振分選択
+// ========================================
+
+function toggleCitySelection(city: City) {
+  if (!canSelectCity(city)) return;
+
+  if (citySelected(city)) {
+    selectedCityIds.value =
+      selectedCityIds.value.filter(
+        (id) => id !== city.id
+      );
+  } else {
+    selectedCityIds.value.push(city.id);
+  }
+}
+
+async function applyAssignment() {
+  const area = selectedArea.value;
+
+  if (!area || !assignmentChanged.value) {
+    return;
+  }
+
+  await runAction(async () => {
+    await updateSalesAreaCities(
+      area.id,
+      [...selectedCityIds.value]
+    );
+
+    await loadData();
+  });
+}
+
+// ========================================
+// 独自地区の表示・追加
+// ========================================
+
+function isExpanded(city: City): boolean {
+  return expandedCityIds.value.includes(city.id);
+}
+
+function toggleCityExpand(city: City) {
+  if (isExpanded(city)) {
+    expandedCityIds.value =
+      expandedCityIds.value.filter(
+        (id) => id !== city.id
+      );
+
+    if (childInputCityId.value === city.id) {
+      childInputCityId.value = "";
+      newCityName.value = "";
+    }
+  } else {
+    expandedCityIds.value.push(city.id);
+  }
+}
+
+function startChildInput(city: City) {
+  if (saving.value || loading.value) return;
+
+  if (!isExpanded(city)) {
+    expandedCityIds.value.push(city.id);
+  }
+
+  childInputCityId.value = city.id;
+  newCityName.value = "";
+}
+
+async function saveChildCity(city: City) {
+  const name = newCityName.value.trim();
+
+  if (!name) return;
+  if (!confirmDiscard()) return;
+
+  if (
+    !hasChildren(city) &&
+    city.sales_area_id &&
+    !window.confirm(
+      `${city.name}を分割すると、` +
+      "現在の営業エリア割当が解除されます。\n" +
+      "よろしいですか？"
+    )
+  ) {
+    return;
+  }
+
+  await runAction(async () => {
+    await createChildCity(city.id, name);
+
+    newCityName.value = "";
+    childInputCityId.value = "";
+
+    await loadData();
+  });
+}
+
+// ========================================
+// 独自地区削除
+// ========================================
+
+async function removeChildCity(city: City) {
+  if (!confirmDiscard()) return;
+
+  await runAction(async () => {
+    const result =
+      await getCityUsage<{
+        usage_count: number;
+      }>(city.id);
+
+    const count = result.usage_count;
+
+    const message =
+      `${city.name}を削除します。\n` +
+      (
+        count > 0
+          ? `所属する会社${count}件は元の市町村に戻り、` +
+            "営業エリアは未振分になります。\n"
+          : ""
+      ) +
+      "よろしいですか？";
+
+    if (!window.confirm(message)) return;
+
+    await deleteChildCity(city.id);
+
+    await loadData();
+  });
+}
+
+// ========================================
+// 市町村有効・無効
+// ========================================
+
+async function changeCityEnabled(city: City) {
+  if (hasChildren(city)) return;
+
+  await runAction(async () => {
+    await toggleCityEnabled(
+      city.id,
+      !city.enabled
+    );
+
+    city.enabled = !city.enabled;
+
+    if (
+      !city.enabled &&
+      !city.sales_area_id
+    ) {
+      selectedCityIds.value =
+        selectedCityIds.value.filter(
+          (id) => id !== city.id
+        );
+    }
+  });
+}
+
+// ========================================
+// 営業エリア担当者
+// ========================================
+
+async function changeAreaUser(
+  area: SalesArea,
+  event: Event
+) {
+  const target =
+    event.target as HTMLSelectElement;
+
+  const userId = target.value;
+
+  await runAction(async () => {
+    const result =
+      await updateSalesAreaUser<{
+        area: SalesArea;
+      }>(
+        area.id,
+        userId || null
+      );
+
+    Object.assign(
+      area,
+      normalizeArea(result.area)
+    );
+  });
+
+  target.value = area.user_id;
+}
+
+// ========================================
+// 初期化
+// ========================================
+
+onMounted(loadData);
 </script>
+
 <template>
   <section class="sales-area-page">
-    <div v-if="errorMessage" class="sales-area-error">
+    <div
+      v-if="errorMessage"
+      class="sales-area-error"
+      role="alert"
+    >
       {{ errorMessage }}
     </div>
 
-    <div v-if="loading" class="sales-area-loading">
+    <div
+      v-if="loading"
+      class="sales-area-loading"
+    >
       <span class="loading-spinner"></span>
       読み込み中...
     </div>
 
-    <!-- 都道府県設定 -->
-    <PrefSettings
-      :prefectures="prefectures"
-      :model-value="selectedPrefectureCode"
-      :visible-codes="visibleCodes"
-      :prefecture-order="prefectureOrder"
-      @update:model-value="
-        (value) => {
-          selectedPrefectureCode = value;
-          changePrefecture();
-        }
-      "
-      @save-settings="handleSavePrefSettings"
-    />
+    <!-- 都道府県選択 -->
 
-    <!-- 営業エリア・市町村の2カラム表示 -->
-    <div class="sales-area-columns">
-      <!-- 営業エリア一覧：内部スクロールなし -->
-      <AreaList
-        :areas="filteredAreas"
-        :selected-area-id="selectedAreaId"
-        :area-name="areaName"
-        :is-editing="isEditingArea"
-        :saving="saving"
-        @select-area="handleSelectArea"
-        @update:area-name="updateAreaName"
-        @new-area="startNewArea"
-        @save-area="handleSaveArea"
-        @reorder-area="handleReorderArea"
-        @toggle-area="toggleArea"
+    <div
+      class="sales-prefecture-wrapper"
+      :inert="saving || loading"
+    >
+      <PrefSettings
+        :prefectures="prefectures"
+        :model-value="selectedPrefectureCode"
+        :visible-codes="visibleCodes"
+        :prefecture-order="prefectureOrder"
+        @update:model-value="changePrefecture"
+        @save-settings="handleSavePrefSettings"
       />
+    </div>
 
-      <!-- 区・市町村一覧 -->
-      <section class="area-column">
-        <div class="column-heading">
+    <div class="sales-area-columns">
+
+      <!-- 左：市町村・独自地区 -->
+
+      <section class="area-column city-column">
+        <header class="column-heading">
           <div class="column-heading-title">
-            <span class="section-icon" aria-hidden="true">
-              <!-- アイコン：区・市町村 -->
-              <Building2 :size="18" :stroke-width="1.7" aria-hidden="true" />
+            <span class="section-icon">
+              <Building2
+                :size="18"
+                :stroke-width="1.7"
+              />
             </span>
+
             <h2>区・市町村</h2>
           </div>
-          <span>{{ areaCities.length }}件</span>
+
+          <span>{{ rootCities.length }}件</span>
+        </header>
+
+        <div class="city-list-heading">
+          <span>区・市町村名</span>
+          <span>振分済みエリア</span>
+          <span>選択</span>
         </div>
 
-        <p v-if="!selectedArea" class="empty-message">
-          営業エリアを選択してください。
-        </p>
-
-        <template v-else>
-          <!-- 上段：選択中の営業エリア -->
-          <div class="city-section">
-            <h3 class="city-section-title">所属する区・市町村</h3>
-
-            <p v-if="!rootCities.length" class="empty-message">
-              所属する市町村はありません。
-            </p>
-
+        <div class="city-list">
+          <div
+            v-for="city in rootCities"
+            :key="city.id"
+            class="city-tree-item"
+          >
             <div
-              v-for="city in rootCities"
-              :key="city.id"
-              class="city-tree-item"
+              class="city-row"
+              :class="{
+                'assigned-other':
+                  assignedElsewhere(city),
+                'city-selected':
+                  citySelected(city),
+                'split-parent':
+                  hasChildren(city),
+                'city-disabled':
+                  !city.enabled &&
+                  !hasChildren(city)
+              }"
             >
-              <div
-                class="city-row"
-                :class="{
-                  chosen: selectedCityId === city.id
-                }"
-              >
+              <div class="city-name-cell">
                 <button
-                  v-if="!city.parent_id"
                   type="button"
-                  class="child-toggle-button"
-                  :class="{ 'has-children': hasChildren(city) }"
-                  :title="expandedCityId === city.id ? '地区を閉じる' : '地区を表示・追加'"
-                  @click="toggleChildInput(city)"
+                  class="sales-icon-button expand-button"
+                  :title="
+                    isExpanded(city)
+                      ? '地区を閉じる'
+                      : '地区を表示・追加'
+                  "
+                  :disabled="saving || loading"
+                  @click="
+                    hasChildren(city)
+                      ? toggleCityExpand(city)
+                      : isExpanded(city)
+                        ? toggleCityExpand(city)
+                        : startChildInput(city)
+                  "
                 >
-                  <!-- アイコン：地区入力欄の開閉 -->
-                  <Minus v-if="expandedCityId === city.id" :size="18" aria-hidden="true" />
-                  <Plus v-else :size="18" aria-hidden="true" />
+                  <Minus
+                    v-if="isExpanded(city)"
+                    :size="17"
+                  />
+                  <Plus
+                    v-else
+                    :size="17"
+                  />
                 </button>
 
-                <button
-                  type="button"
-                  class="city-name"
-                  @click="selectCity(city.id)"
-                >
+                <span class="city-name">
                   {{ city.name }}
-                </button>
+                </span>
+              </div>
 
+              <span
+                class="city-area-name"
+                :title="areaLabel(city)"
+              >
+                {{
+                  hasChildren(city)
+                    ? "地区分割済み"
+                    : areaLabel(city) || "—"
+                }}
+              </span>
+
+              <div class="city-actions">
                 <button
+                  v-if="!hasChildren(city)"
                   type="button"
-                  class="city-action-button"
-                  :disabled="hasChildren(city) || saving"
-                  @click="removeCityFromArea(city)"
+                  class="city-check-button"
+                  :class="{
+                    checked: citySelected(city)
+                  }"
+                  :disabled="!canSelectCity(city)"
+                  :title="
+                    citySelected(city)
+                      ? '振分を解除'
+                      : '振分対象に選択'
+                  "
+                  :aria-pressed="citySelected(city)"
+                  @click="toggleCitySelection(city)"
                 >
-                <!-- アイコン：解除 -->
-                <Unlink 
-                  :size="16" 
-                  aria-hidden="true" 
-                />
-                  解除
+                  <Check
+                    v-if="citySelected(city)"
+                    :size="17"
+                    :stroke-width="2.5"
+                  />
                 </button>
 
-                <select
-                  class="city-staff-select"
-                  :value="city.user_id || ''"
-                  :disabled="hasChildren(city) || saving"
-                  @change="handleAssignUser(city, $event)"
+                <label
+                  v-if="!hasChildren(city)"
+                  class="toggle-switch"
+                  title="有効・無効"
                 >
-                  <option v-if="canShowAllStaff(city)" :value="showAllStaffValue">すべて</option>
-                  <option value="">担当者未設定</option>
-                  <option
-                    v-for="person in staffOptions(city)"
-                    :key="person.id"
-                    :value="person.id"
-                  >
-                    {{ person.name }}
-                  </option>
-                </select>
-
-                <label class="toggle-switch">
                   <input
                     type="checkbox"
                     :checked="city.enabled"
-                    :disabled="hasChildren(city) || saving"
-                    @change="toggleCity(city)"
+                    :disabled="saving || loading"
+                    @change="changeCityEnabled(city)"
                   />
                   <span class="toggle-slider"></span>
                 </label>
               </div>
+            </div>
 
-              <!-- 地区の新規入力欄 -->
-              <div
-                v-if="expandedCityId === city.id && !city.parent_id"
-                class="child-input-row"
-              >
-                <input
-                  v-model="newCityName"
-                  type="text"
-                  placeholder="地区名を入力"
-                  :disabled="saving"
-                />
-                <button
-                  type="button"
-                  :disabled="saving || !newCityName.trim()"
-                  @click="handleCreateChild(city)"
-                >
-                <!-- アイコン：保存 -->
-                <Save 
-                  :size="16" 
-                  aria-hidden="true"
-                />
-                  保存
-                </button>
-              </div>
+            <!-- 独自地区 -->
 
-              <!-- 所属する地区一覧 -->
+            <div
+              v-if="isExpanded(city)"
+              class="city-children"
+            >
               <div
-                v-for="child in cityChildren(city.id)"
+                v-for="child in cityChildren(city)"
                 :key="child.id"
                 class="city-row child-row"
                 :class="{
-                  chosen: selectedCityId === child.id
+                  'assigned-other':
+                    assignedElsewhere(child),
+                  'city-selected':
+                    citySelected(child),
+                  'city-disabled':
+                    !child.enabled
                 }"
               >
-                <span class="child-toggle-spacer"></span>
+                <div class="city-name-cell">
+                  <span class="child-indent"></span>
 
-                <button
-                  type="button"
-                  class="city-name"
-                  @click="selectCity(child.id)"
+                  <span class="city-name">
+                    {{ child.name }}
+                  </span>
+                </div>
+
+                <span
+                  class="city-area-name"
+                  :title="areaLabel(child)"
                 >
-                  {{ child.name }}
-                </button>
+                  {{ areaLabel(child) || "—" }}
+                </span>
 
-                <button
-                  type="button"
-                  class="city-action-button"
-                  :disabled="saving"
-                  @click="removeCityFromArea(child)"
-                >
-                <!-- アイコン：解除 -->
-                <Unlink 
-                  :size="16" 
-                  aria-hidden="true" 
-                />
-                  解除
-                </button>
-
-                <select
-                  class="city-staff-select"
-                  :value="child.user_id || ''"
-                  :disabled="saving"
-                  @change="handleAssignUser(child, $event)"
-                >
-                  <option v-if="canShowAllStaff(child)" :value="showAllStaffValue">すべて</option>
-                  <option value="">担当者未設定</option>
-                  <option
-                    v-for="person in staffOptions(child)"
-                    :key="person.id"
-                    :value="person.id"
-                  >
-                    {{ person.name }}
-                  </option>
-                </select>
-
-                <button
-                  type="button"
-                  class="city-delete-button"
-                  :disabled="saving"
-                  @click="handleDeleteChild(child)"
-                >
-                <!-- アイコン：削除 -->
-                <Trash2 
-                  :size="16" 
-                  aria-hidden="true" 
-                />
-                  削除
-                </button>
-
-                <label class="toggle-switch">
-                  <input
-                    type="checkbox"
-                    :checked="child.enabled"
-                    :disabled="saving"
-                    @change="toggleCity(child)"
-                  />
-                  <span class="toggle-slider"></span>
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <!-- 下段：未所属だけ -->
-          <div class="city-section lower-city-section">
-            <h3 class="city-section-title">未所属の区・市町村</h3>
-
-            <p v-if="!availableCities.length" class="empty-message">
-              未所属の市町村はありません。
-            </p>
-
-            <div
-              v-for="city in availableRootCities"
-              :key="city.id"
-              class="city-tree-item"
-            >
-              <div class="city-row">
-                <button
-                  v-if="hasChildren(city)"
-                  type="button"
-                  class="child-toggle-button"
-                  :class="{ 'has-children': true }"
-                  :title="expandedCityId === city.id ? '地区を閉じる' : '地区を表示・追加'"
-                  @click="toggleChildInput(city)"
-                >
-                  <!-- アイコン：地区入力欄の開閉 -->
-                  <Minus v-if="expandedCityId === city.id" :size="18" aria-hidden="true" />
-                  <Plus v-else :size="18" aria-hidden="true" />
-                </button>
-
-                <span v-else class="child-toggle-spacer"></span>
-
-                <button
-                  type="button"
-                  class="city-name"
-                  @click="selectCity(city.id)"
-                >
-                  {{ city.name }}
-                </button>
-
-                <template v-if="!hasChildren(city)">
+                <div class="city-actions">
                   <button
                     type="button"
-                    class="city-action-button"
-                    :disabled="saving"
-                    @click="addCityToArea(city)"
+                    class="city-check-button"
+                    :class="{
+                      checked: citySelected(child)
+                    }"
+                    :disabled="!canSelectCity(child)"
+                    :aria-pressed="citySelected(child)"
+                    :title="
+                      citySelected(child)
+                        ? '振分を解除'
+                        : '振分対象に選択'
+                    "
+                    @click="toggleCitySelection(child)"
                   >
-                  <!-- アイコン：選択 -->
-                  <Check 
-                    :size="16" 
-                    aria-hidden="true" 
-                  />
-                    選択
+                    <Check
+                      v-if="citySelected(child)"
+                      :size="17"
+                      :stroke-width="2.5"
+                    />
                   </button>
 
-                  <select
-                    class="city-staff-select"
-                    :value="city.user_id || ''"
-                    :disabled="saving"
-                    @change="handleAssignUser(city, $event)"
+                  <label
+                    class="toggle-switch"
+                    title="有効・無効"
                   >
-                    <option v-if="canShowAllStaff(city)" :value="showAllStaffValue">すべて</option>
-                    <option value="">担当者未設定</option>
-                    <option
-                      v-for="person in staffOptions(city)"
-                      :key="person.id"
-                      :value="person.id"
-                    >
-                      {{ person.name }}
-                    </option>
-                  </select>
+                    <input
+                      type="checkbox"
+                      :checked="child.enabled"
+                      :disabled="saving || loading"
+                      @change="changeCityEnabled(child)"
+                    />
+                    <span class="toggle-slider"></span>
+                  </label>
 
                   <button
-                    v-if="city.parent_id"
                     type="button"
-                    class="city-delete-button"
-                    :disabled="saving"
-                    @click="handleDeleteChild(city)"
+                    class="sales-icon-button danger-button"
+                    title="独自地区を削除"
+                    :disabled="saving || loading"
+                    @click="removeChildCity(child)"
                   >
-                  <!-- アイコン：削除 -->
-                  <Trash2 
-                    :size="16" 
-                    aria-hidden="true" 
-                  />
-                    削除
+                    <Trash2
+                      :size="17"
+                      :stroke-width="1.7"
+                    />
                   </button>
-                </template>
+                </div>
               </div>
 
-              <!-- 未所属市町村の地区入力欄 -->
+              <!-- 地区名入力 -->
+
               <div
-                v-if="expandedCityId === city.id && hasChildren(city) && !city.parent_id"
+                v-if="childInputCityId === city.id"
                 class="child-input-row"
               >
                 <input
                   v-model="newCityName"
                   type="text"
-                  placeholder="地区名を入力"
-                  :disabled="saving"
+                  placeholder="地区名"
+                  :disabled="saving || loading"
+                  @keydown.enter.prevent="
+                    saveChildCity(city)
+                  "
                 />
+
                 <button
                   type="button"
-                  :disabled="saving || !newCityName.trim()"
-                  @click="handleCreateChild(city)"
+                  class="sales-button primary-button"
+                  :disabled="
+                    saving ||
+                    loading ||
+                    !newCityName.trim()
+                  "
+                  @click="saveChildCity(city)"
                 >
-                <!-- アイコン：保存 -->
-                <Save 
-                  :size="16" 
-                  aria-hidden="true" 
-                />
-                  保存
+                  <Save :size="16" />
+                  登録
+                </button>
+
+                <button
+                  type="button"
+                  class="sales-button"
+                  :disabled="saving || loading"
+                  @click="
+                    childInputCityId = '';
+                    newCityName = '';
+                  "
+                >
+                  取消
                 </button>
               </div>
 
-              <!-- 未所属市町村に属する地区一覧 -->
-              <div
-                v-for="child in availableCityChildren(city.id)"
-                :key="child.id"
-                class="city-row child-row"
+              <button
+                v-else
+                type="button"
+                class="add-child-button"
+                :disabled="saving || loading"
+                @click="startChildInput(city)"
               >
-                <span class="child-toggle-spacer"></span>
-
-                <button
-                  type="button"
-                  class="city-name"
-                  @click="selectCity(child.id)"
-                >
-                  {{ child.name }}
-                </button>
-
-                <button
-                  type="button"
-                  class="city-action-button"
-                  :disabled="saving"
-                  @click="addCityToArea(child)"
-                >
-                <!-- アイコン：選択 -->
-                <Check 
-                  :size="16" 
-                  aria-hidden="true" 
-                />
-                  選択
-                </button>
-
-                <select
-                  class="city-staff-select"
-                  :value="child.user_id || ''"
-                  :disabled="saving"
-                  @change="handleAssignUser(child, $event)"
-                >
-                  <option v-if="canShowAllStaff(child)" :value="showAllStaffValue">すべて</option>
-                  <option value="">担当者未設定</option>
-                  <option
-                    v-for="person in staffOptions(child)"
-                    :key="person.id"
-                    :value="person.id"
-                  >
-                    {{ person.name }}
-                  </option>
-                </select>
-
-                <button
-                  type="button"
-                  class="city-delete-button"
-                  :disabled="saving"
-                  @click="handleDeleteChild(child)"
-                >
-                <!-- アイコン：削除 -->
-                <Trash2 
-                  :size="16" 
-                  aria-hidden="true" 
-                />
-                  削除
-                </button>
-              </div>
+                <Plus :size="16" />
+                地区追加
+              </button>
             </div>
           </div>
-        </template>
+
+          <p
+            v-if="!rootCities.length && !loading"
+            class="empty-message"
+          >
+            市町村がありません。
+          </p>
+        </div>
+      </section>
+
+      <!-- 中央：営業エリア -->
+
+      <section class="area-column area-list-column">
+        <header class="column-heading">
+          <div class="column-heading-title">
+            <span class="section-icon">
+              <MapPin
+                :size="18"
+                :stroke-width="1.7"
+              />
+            </span>
+
+            <h2>営業エリア</h2>
+          </div>
+
+          <button
+            type="button"
+            class="sales-button primary-button"
+            :disabled="
+              saving ||
+              loading ||
+              !selectedPrefectureCode
+            "
+            @click="startNewArea"
+          >
+            <Plus :size="17" />
+            新規
+          </button>
+        </header>
+
+        <div
+          v-if="newAreaMode || selectedArea"
+          class="area-edit-form"
+        >
+          <input
+            v-model="areaName"
+            type="text"
+            placeholder="営業エリア名"
+            :disabled="saving || loading"
+            @keydown.enter.prevent="saveArea"
+          />
+
+          <button
+            type="button"
+            class="sales-button primary-button"
+            :disabled="
+              saving ||
+              loading ||
+              !areaName.trim()
+            "
+            @click="saveArea"
+          >
+            <Save :size="16" />
+            保存
+          </button>
+        </div>
+
+        <div class="area-list">
+          <div
+            v-for="area in filteredAreas"
+            :key="area.id"
+            class="sales-area-row"
+            :class="{
+              'area-selected':
+                selectedAreaId === area.id,
+              'area-disabled':
+                !area.enabled,
+              dragging:
+                draggingAreaId === area.id
+            }"
+            :draggable="!saving && !loading"
+            @dragstart="startAreaDrag(area, $event)"
+            @dragover.prevent
+            @drop.prevent="dropArea(area)"
+            @dragend="draggingAreaId = ''"
+          >
+            <span class="area-drag-handle">
+              <Grip :size="19" />
+            </span>
+
+            <button
+              type="button"
+              class="area-name-button"
+              :disabled="saving || loading"
+              @click="selectArea(area)"
+            >
+              {{ area.name }}
+            </button>
+
+            <span class="area-city-count">
+              {{ areaCityCount(area) }}
+            </span>
+
+            <label
+              class="toggle-switch"
+              title="有効・無効"
+            >
+              <input
+                type="checkbox"
+                :checked="area.enabled"
+                :disabled="saving || loading"
+                @change="changeAreaEnabled(area)"
+              />
+              <span class="toggle-slider"></span>
+            </label>
+
+            <button
+              type="button"
+              class="sales-icon-button danger-button"
+              title="営業エリアを削除"
+              :disabled="saving || loading"
+              @click="removeArea(area)"
+            >
+              <Trash2
+                :size="17"
+                :stroke-width="1.7"
+              />
+            </button>
+          </div>
+
+          <p
+            v-if="!filteredAreas.length"
+            class="empty-message"
+          >
+            営業エリアがありません。
+          </p>
+        </div>
+
+        <!-- 振分反映 -->
+
+        <div class="assignment-panel">
+          <div class="assignment-count">
+            <span>選択中の市町村・地区</span>
+
+            <strong>
+              {{ selectedCityIds.length }}件
+            </strong>
+          </div>
+
+          <button
+            type="button"
+            class="sales-button assignment-button"
+            :disabled="
+              saving ||
+              loading ||
+              !selectedArea?.enabled ||
+              !assignmentChanged
+            "
+            @click="applyAssignment"
+          >
+            <ArrowRight :size="19" />
+            振分
+          </button>
+
+          <p
+            v-if="assignmentChanged"
+            class="assignment-pending"
+          >
+            未反映の変更があります。
+          </p>
+        </div>
+      </section>
+
+      <!-- 右：営業エリア担当者 -->
+
+      <section class="area-column staff-column">
+        <header class="column-heading">
+          <div class="column-heading-title">
+            <span class="section-icon">
+              <Users
+                :size="18"
+                :stroke-width="1.7"
+              />
+            </span>
+
+            <h2>担当者</h2>
+          </div>
+        </header>
+
+        <label class="all-staff-option">
+          <input
+            v-model="showAllStaff"
+            type="checkbox"
+            :disabled="saving || loading"
+          />
+          全営業所の担当者を表示
+        </label>
+
+        <div class="staff-list">
+          <div
+            v-for="area in filteredAreas"
+            :key="area.id"
+            class="area-staff-row"
+            :class="{
+              'area-selected':
+                selectedAreaId === area.id
+            }"
+          >
+            <button
+              type="button"
+              class="staff-area-name"
+              :disabled="saving || loading"
+              @click="selectArea(area)"
+            >
+              {{ area.name }}
+            </button>
+
+            <select
+              :value="area.user_id"
+              :disabled="saving || loading"
+              @change="changeAreaUser(area, $event)"
+            >
+              <option value="">
+                未設定
+              </option>
+
+              <option
+                v-if="
+                  area.user_id &&
+                  !staffOptions.some(
+                    (person) =>
+                      person.id === area.user_id
+                  )
+                "
+                :value="area.user_id"
+              >
+                {{
+                  staff.find(
+                    (person) =>
+                      person.id === area.user_id
+                  )?.name ?? "登録済み担当者"
+                }}
+              </option>
+
+              <option
+                v-for="person in staffOptions"
+                :key="person.id"
+                :value="person.id"
+                :disabled="
+                  !person.enabled ||
+                  !person.is_employee
+                "
+              >
+                {{ person.name }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <p
+          v-if="!filteredAreas.length"
+          class="empty-message"
+        >
+          営業エリアを登録してください。
+        </p>
       </section>
     </div>
   </section>

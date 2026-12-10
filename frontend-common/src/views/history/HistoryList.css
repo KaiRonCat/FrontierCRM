@@ -1,0 +1,537 @@
+.history-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  color: var(--color-text);
+  font-size: 17px;
+
+  --history-list-customer-bg: #f8fcff;
+  --history-list-sales-bg: #fffefa;
+}
+
+/* ========================================
+   タブ
+======================================== */
+
+.history-list-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-bottom: 1px solid var(--color-border);
+  box-sizing: border-box;
+}
+
+.history-list-tab {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 7px 15px;
+  border: 1px solid var(--color-border);
+  border-bottom: 3px solid transparent;
+  border-radius: 5px 5px 0 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 17px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.history-list-tab:hover {
+  background: var(--color-surface);
+}
+
+.history-list-tab.is-active {
+  border-bottom-color: var(--color-primary);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.history-list-detail-tab {
+  padding: 0 7px 0 0;
+}
+
+.history-list-tab-title {
+  align-self: stretch;
+  padding: 7px 10px 7px 14px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.history-list-tab-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 23px;
+  height: 23px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.history-list-tab-close:hover {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+/* ========================================
+   タブ表示領域
+======================================== */
+
+.history-list-panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* ========================================
+   個別一覧の固定条件
+======================================== */
+
+.history-list-fixed-toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
+  width: 100%;
+  padding: 4px 0;
+  box-sizing: border-box;
+}
+
+.history-list-fixed-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.history-list-fixed-field label {
+  font-size: 17px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.history-list-fixed-value {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 36px;
+  min-width: 115px;
+  padding: 5px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 17px;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.history-list-fixed-value svg {
+  color: var(--color-muted);
+}
+
+/* ========================================
+   検索ツールバー
+======================================== */
+
+.history-list-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  flex-shrink: 0;
+  width: 100%;
+  padding: 4px 0;
+  box-sizing: border-box;
+}
+
+.history-list-month-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.history-list-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 17px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.history-list-button:hover {
+  border-color: var(--color-primary);
+  background: var(--color-bg);
+}
+
+.history-list-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ========================================
+   期間・検索条件
+======================================== */
+
+.history-list-period,
+.history-list-filter {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.history-list-period label,
+.history-list-filter label {
+  font-size: 17px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.history-list-toolbar input,
+.history-list-toolbar select {
+  min-height: 36px;
+  padding: 5px 9px;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 17px;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.history-list-toolbar input:focus,
+.history-list-toolbar select:focus {
+  border-color: var(--color-primary);
+}
+
+.history-list-period input {
+  width: 145px;
+}
+
+.history-list-filter select {
+  min-width: 115px;
+  max-width: 210px;
+}
+
+.history-list-search {
+  display: flex;
+  flex: 1 1 230px;
+  align-items: center;
+  gap: 8px;
+  min-width: 200px;
+  min-height: 36px;
+  padding: 0 9px;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  background: var(--color-surface);
+  box-sizing: border-box;
+}
+
+.history-list-search svg {
+  flex-shrink: 0;
+  color: var(--color-muted);
+}
+
+.history-list-search:focus-within {
+  border-color: var(--color-primary);
+}
+
+.history-list-search input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  padding: 5px 0;
+  border: none;
+  background: transparent;
+}
+
+.history-list-count {
+  margin-left: auto;
+  padding: 0 6px;
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ========================================
+   履歴一覧
+======================================== */
+
+.history-list-table-wrap {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  box-sizing: border-box;
+}
+
+.history-list-table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  background: var(--color-surface);
+  font-size: 17px;
+}
+
+/* ========================================
+   列幅
+======================================== */
+
+.history-list-col-date {
+  width: 142px;
+}
+
+.history-list-col-company {
+  width: 22%;
+}
+
+.history-list-col-title {
+  width: 17%;
+}
+
+.history-list-col-content {
+  width: auto;
+}
+
+.history-list-col-category {
+  width: 120px;
+}
+
+.history-list-col-staff {
+  width: 105px;
+}
+
+/* ========================================
+   ヘッダー固定
+======================================== */
+
+.history-list-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 38px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+/* ========================================
+   履歴行
+======================================== */
+
+.history-list-record {
+  cursor: pointer;
+}
+
+.history-list-record td {
+  height: 37px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+
+/* 顧客履歴 */
+
+.history-list-record.is-customer td,
+.history-list-expanded-row.is-customer td {
+  background: var(--history-list-customer-bg);
+}
+
+/* 営業履歴 */
+
+.history-list-record.is-sales td,
+.history-list-expanded-row.is-sales td {
+  background: var(--history-list-sales-bg);
+}
+
+/* マウスオーバー */
+
+.history-list-record.is-customer:hover td {
+  background: #eef6ff;
+}
+
+.history-list-record.is-sales:hover td {
+  background: #fff8e5;
+}
+
+/* 展開時 */
+
+.history-list-record.is-expanded td {
+  border-bottom-color: transparent;
+}
+
+.history-list-record:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+/* 日付 */
+
+.history-list-date-cell {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-list-date-cell svg {
+  flex-shrink: 0;
+  color: var(--color-muted);
+}
+
+/* 一覧の文字列省略 */
+
+.history-list-ellipsis {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ========================================
+   履歴内容の展開
+======================================== */
+
+.history-list-expanded-row td {
+  padding: 8px 10px 12px;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+  box-sizing: border-box;
+}
+
+.history-list-expanded-row
+.history-list-detail-label {
+  padding-left: 31px;
+  color: #526174;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.65;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.history-list-detail-body {
+  color: #263445;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.65;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ========================================
+   メッセージ
+======================================== */
+
+.history-list-message,
+.history-list-error,
+.history-list-empty {
+  padding: 32px;
+  color: var(--color-muted);
+  text-align: center;
+  font-size: 17px;
+}
+
+.history-list-error {
+  color: #c0392b;
+}
+
+/* ========================================
+   スマートフォン・タブレット
+======================================== */
+
+@media (max-width: 900px) {
+  .history-list-toolbar {
+    gap: 8px;
+  }
+
+  .history-list-search {
+    flex-basis: 200px;
+  }
+}
+
+@media (max-width: 600px) {
+  .history-list-period {
+    flex-wrap: wrap;
+  }
+
+  .history-list-period input {
+    width: 130px;
+  }
+
+  .history-list-filter {
+    flex: 1 1 auto;
+  }
+
+  .history-list-filter select {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+
+  .history-list-search {
+    flex-basis: 100%;
+  }
+}

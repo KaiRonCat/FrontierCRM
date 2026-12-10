@@ -1,59 +1,78 @@
+/* ========================================
+   会社詳細画面全体
+======================================== */
 
 .company-page {
   display: flex;
   flex: 1;
   flex-direction: column;
+
+  width: 100%;
   min-width: 0;
   min-height: 0;
   height: 100%;
+
   overflow: hidden;
+
   background: var(--color-bg);
-}
-
-.company-selector {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 18px 28px;
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.company-selector label {
-  color: var(--color-muted);
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.company-selector select {
-  width: min(420px, 60%);
-  min-height: 40px;
-  padding: 8px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
   color: var(--color-text);
-  font-size: 14px;
+
+  font-size: 17px;
 }
 
-.company-count {
-  color: var(--color-muted);
-  font-size: 13px;
+/* ========================================
+   会社詳細の左右レイアウト
+======================================== */
+
+.company-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+
+  flex: 1;
+  gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+
+  padding: 12px;
+
+  overflow: hidden;
+  box-sizing: border-box;
 }
+
+/* 左側：会社情報・訪問履歴 */
+
+.company-detail-main {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 0;
+
+  overflow: hidden;
+}
+
+/* ========================================
+   会社共通ヘッダー
+======================================== */
 
 .company-header {
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  min-height: 76px;
-  padding: 20px 28px;
+
+  min-height: 60px;
+  padding: 12px 18px;
+
   background: var(--color-surface);
+
   border-bottom: 1px solid var(--color-border);
 }
 
 .company-header h2 {
   margin: 0;
+
   color: var(--color-text);
   font-size: 22px;
   font-weight: 700;
@@ -61,188 +80,558 @@
 
 .company-header p {
   margin: 6px 0 0;
+
   color: var(--color-muted);
-  font-size: 13px;
+  font-size: 14px;
 }
+
+/* ========================================
+   会社選択欄
+======================================== */
+
+.company-selector {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 12px 18px;
+
+  background: var(--color-surface);
+
+  border-bottom: 1px solid var(--color-border);
+}
+
+.company-selector label {
+  color: var(--color-muted);
+
+  font-size: 17px;
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+.company-selector select {
+  width: min(420px, 60%);
+  min-height: 36px;
+
+  padding: 6px 10px;
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  font-size: 17px;
+}
+
+.company-count {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+/* ========================================
+   基本情報・顧客情報タブ
+======================================== */
 
 .company-tabs {
   display: flex;
   flex-shrink: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 16px 28px;
+  align-items: stretch;
+
+  gap: 4px;
+
+  min-height: 40px;
+
+  margin: 0;
+  padding: 0;
+
   background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+
+  border: 1px solid var(--color-border);
+  border-bottom: none;
+
+  border-radius: 8px 8px 0 0;
+
+  overflow: hidden;
 }
 
 .company-tab {
-  min-height: 42px;
-  padding: 10px 18px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 130px;
+  min-height: 40px;
+
+  padding: 6px 20px;
+
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+
   background: transparent;
   color: var(--color-muted);
-  font-size: 14px;
+
+  font-size: 17px;
   font-weight: 500;
+
   cursor: pointer;
+
+  box-shadow: none;
+
   transition:
-    background 0.2s,
-    color 0.2s,
-    border-color 0.2s;
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .company-tab:hover {
-  background: var(--color-bg);
+  background: #f1f5f9;
   color: var(--color-primary);
 }
 
 .company-tab.active {
-  border-color: #d8e6fa;
-  background: #eaf2ff;
-  color: var(--color-primary);
+  border-bottom-color: #2563eb;
+
+  background: #eff6ff;
+  color: #2563eb;
+
   font-weight: 600;
 }
 
+.company-tab:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -3px;
+}
+
+/* ========================================
+   中央スクロール領域
+======================================== */
+
 .company-content {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+
+  gap: 12px;
+
   min-width: 0;
   min-height: 0;
+
+  margin: 0;
+  padding: 0;
+
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 28px;
+
+  border: 1px solid var(--color-border);
+  border-radius: 0 0 8px 8px;
+
+  background: #f1f5f9;
   color: var(--color-text);
+
+  scrollbar-gutter: stable;
 }
+
+/* タブごとの情報表示 */
+
+.company-detail-tab-content {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+
+  gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+/* ========================================
+   会社詳細カード
+======================================== */
+
+.company-detail-card {
+  flex-shrink: 0;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 16px;
+
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+
+  background: var(--color-surface);
+
+  box-sizing: border-box;
+
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+/* タブ直下のカード */
+
+.company-detail-tab-content > .company-detail-card:first-child {
+  margin-top: 0;
+
+  border-top: none;
+  border-left: none;
+  border-right: none;
+
+  border-radius: 0 0 8px 8px;
+
+  box-shadow: none;
+}
+
+/* カード見出し */
+
+.company-detail-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  min-height: 36px;
+
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+
+  border-bottom: 1px solid var(--color-border);
+}
+
+.company-detail-card-header h3 {
+  margin: 0;
+
+  color: var(--color-text);
+
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* 件数表示 */
+
+.company-detail-count {
+  padding: 4px 10px;
+
+  border-radius: 5px;
+
+  background: #f1f5f9;
+  color: var(--color-muted);
+
+  font-size: 13px;
+
+  white-space: nowrap;
+}
+
+/* ========================================
+   既存の詳細情報コンポーネント
+======================================== */
 
 .company-section {
   width: 100%;
-  max-width: 1200px;
+  max-width: none;
+  min-width: 0;
 }
 
 .company-section h3 {
-  margin: 0 0 20px;
+  margin: 0 0 14px;
+
   color: var(--color-text);
-  font-size: 18px;
-  font-weight: 700;
+
+  font-size: 17px;
+  font-weight: 600;
 }
+
+/* 基本情報グリッド */
 
 .company-info-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+
   gap: 1px;
+
   overflow: hidden;
+
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: 6px;
+
   background: var(--color-border);
 }
+
+/* 情報項目 */
 
 .company-info-item {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+
+  gap: 5px;
+
   min-width: 0;
-  min-height: 76px;
-  padding: 14px 16px;
+  min-height: 54px;
+
+  padding: 8px 12px;
+
   background: var(--color-surface);
 }
 
+/* 項目ラベル */
+
 .company-info-label {
   color: var(--color-muted);
-  font-size: 12px;
+
+  font-size: 13px;
   font-weight: 600;
 }
 
+/* 項目の値 */
+
 .company-info-value {
   overflow-wrap: anywhere;
+
   color: var(--color-text);
-  font-size: 14px;
-  line-height: 1.6;
+
+  font-size: 17px;
+  line-height: 1.5;
 }
+
+/* 複数行のテキスト */
 
 .company-multiline {
   white-space: pre-wrap;
 }
 
+/* ========================================
+   担当者・納品情報・旧システム情報
+======================================== */
+
 .company-record-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+
+  gap: 10px;
+
+  min-width: 0;
 }
 
 .company-record {
-  padding: 20px;
+  min-width: 0;
+
+  padding: 14px;
+
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: 6px;
+
   background: var(--color-surface);
 }
 
 .company-record h4 {
-  margin: 0 0 16px;
+  margin: 0 0 12px;
+
   color: var(--color-text);
-  font-size: 15px;
+
+  font-size: 17px;
+  font-weight: 600;
 }
 
 .company-record .company-info-grid {
   border-radius: var(--radius-sm);
 }
 
+/* ========================================
+   訪問・作業履歴
+======================================== */
+
+.company-detail-visits {
+  min-width: 0;
+}
+
+/* 訪問履歴の既存見出し */
+
 .company-visit-heading {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
+
+  gap: 10px;
+
+  margin-bottom: 12px;
+
   color: var(--color-text);
-  font-size: 14px;
+
+  font-size: 17px;
 }
 
 .company-visit-heading span {
-  padding: 4px 10px;
+  padding: 4px 8px;
+
   border-radius: var(--radius-sm);
+
   background: var(--color-bg);
   color: var(--color-muted);
-  font-size: 12px;
+
+  font-size: 13px;
 }
+
+/* ========================================
+   右側の共通ファイル管理欄
+======================================== */
+
+.company-detail-sidebar {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 0;
+
+  overflow: hidden;
+}
+
+.company-detail-sidebar > .company-files {
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ========================================
+   メッセージ・エラー表示
+======================================== */
 
 .company-message,
 .company-empty {
-  padding: 28px;
+  padding: 24px;
+
   color: var(--color-muted);
-  font-size: 14px;
+
+  font-size: 17px;
 }
 
 .company-error {
   padding: 20px;
+
   color: #c0392b;
-  font-size: 14px;
+
+  font-size: 17px;
 }
 
-@media (max-width: 700px) {
+/* ========================================
+   小型PC・タブレット
+======================================== */
+
+@media (max-width: 1200px) {
+  .company-detail-layout {
+    grid-template-columns: minmax(0, 1fr) 240px;
+
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .company-detail-card {
+    padding: 12px;
+  }
+}
+
+/* ========================================
+   タブレット縦向き
+======================================== */
+
+@media (max-width: 900px) {
+  .company-detail-layout {
+    display: flex;
+    flex-direction: column;
+
+    overflow-y: auto;
+  }
+
+  .company-detail-main {
+    flex-shrink: 0;
+
+    overflow: visible;
+  }
+
+  .company-content {
+    flex: none;
+
+    overflow: visible;
+  }
+
+  .company-detail-sidebar {
+    display: flex;
+    flex-direction: column;
+
+    flex-shrink: 0;
+
+    overflow: visible;
+
+    padding-right: 0;
+  }
+
+  .company-detail-sidebar > .company-files {
+    flex: none;
+
+    width: 100%;
+    min-height: 220px;
+    max-height: 600px;
+  }
+}
+
+/* ========================================
+   スマートフォン
+======================================== */
+
+@media (max-width: 600px) {
+  .company-detail-layout {
+    gap: 8px;
+    padding: 8px;
+  }
+
   .company-selector {
     flex-wrap: wrap;
-    padding: 16px;
+
+    padding: 12px;
   }
 
   .company-selector select {
     flex: 1;
+
     width: 100%;
   }
 
   .company-header {
-    padding: 18px 16px;
+    padding: 12px;
   }
 
   .company-tabs {
-    padding: 12px 16px;
+    gap: 0;
+    padding: 0;
   }
 
   .company-tab {
-    padding: 9px 12px;
-    font-size: 13px;
+    flex: 1;
+
+    min-width: 0;
+
+    padding: 6px 12px;
   }
 
   .company-content {
-    padding: 16px;
+    gap: 8px;
+    padding: 0;
+  }
+
+  .company-detail-tab-content {
+    gap: 8px;
+  }
+
+  .company-detail-card {
+    padding: 10px;
   }
 
   .company-info-grid {
@@ -250,6 +639,49 @@
   }
 
   .company-record {
-    padding: 14px;
+    padding: 10px;
   }
+
+  .company-detail-sidebar {
+    gap: 8px;
+  }
+}
+
+/* 顧客備考 */
+.customer-note-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.customer-note-label {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.customer-note-textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 17px;
+  line-height: 1.5;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+.customer-note-textarea:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.customer-note-textarea:disabled {
+  opacity: 0.7;
 }

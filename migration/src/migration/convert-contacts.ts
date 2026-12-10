@@ -13,14 +13,16 @@ export function convertContacts(
   const contacts: ConvertedContact[] = [];
 
   for (const item of selected) {
-    const customerRow = item.customerRow as Record<string, unknown> | null;
-    const salesRow = item.salesRow as Record<string, unknown> | null;
+    const customerRow =
+      item.customerRow as Record<string, unknown> | null;
+
+    // 顧客DBにデータがない会社は対象外
+    if (!customerRow) continue;
 
     const getText = (
-      row: Record<string, unknown> | null,
+      row: Record<string, unknown>,
       column: string
     ): string => {
-      if (!row) return "";
       const value = row[column];
       return value == null ? "" : String(value).trim();
     };
@@ -37,22 +39,16 @@ export function convertContacts(
       });
     }
 
-    // 代表者情報は基本情報の採用元に従う
-    const representativeRow =
-      item.source === "KOKYAKU" ? customerRow : salesRow;
+    // 顧客DBの代表者情報
+    // 営業DBの代表者情報とは独立して管理する。
+    const representative = getText(customerRow, "Daihyou");
 
-    const name = getText(representativeRow, "Daihyou");
-    const mobile =
-      item.source === "EIGYOU"
-        ? getText(salesRow, "Keitai")
-        : "";
-
-    if (name || mobile) {
+    if (representative) {
       contacts.push({
         mergedCompanyId: item.mergedId,
-        name,
+        name: representative,
         role: "代表者",
-        mobile: mobile || null,
+        mobile: null,
       });
     }
   }

@@ -1,0 +1,609 @@
+/* ヘッダー全体 */
+
+.app-header {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  flex: 0 0 68px;
+  flex-direction: column;
+  justify-content: center;
+  height: 68px;
+  padding: 0 28px;
+  box-sizing: border-box;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.app-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.header-right {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.header-user-name {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.page-title {
+  margin: 0;
+  color: var(--color-text);
+  font-family: "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+/* 会社詳細の基本情報 */
+
+.company-header-summary {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.company-header-summary::-webkit-scrollbar {
+  display: none;
+}
+
+.company-header-summary input {
+  display: block;
+  min-width: 0;
+  height: 44px;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 400;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.company-header-summary input::placeholder {
+  color: #9ca3af;
+  font-weight: 400;
+  opacity: 1;
+}
+
+.company-header-summary input:hover:not(:disabled) {
+  border-color: #94a3b8;
+}
+
+.company-header-summary input:focus {
+  border-color: #2563eb;
+}
+
+.company-header-summary input:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.company-summary-name-group {
+  display: flex;
+  flex: 2 0 250px;
+  align-items: stretch;
+  min-width: 0;
+  height: 44px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--color-surface);
+  transition: border-color 0.15s;
+}
+
+.company-summary-name-group:hover {
+  border-color: #94a3b8;
+}
+
+.company-summary-name-group:focus-within {
+  border-color: #2563eb;
+}
+
+.company-header-summary
+.company-summary-name-group
+.company-summary-name {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  font-weight: 650;
+}
+
+.company-header-search-button {
+  display: flex;
+  flex: 0 0 42px;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 100%;
+  padding: 0;
+  border: none;
+  border-left: 1px solid var(--color-border);
+  border-radius: 0;
+  background: var(--color-surface);
+  color: #2563eb;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.company-header-search-button:hover:not(:disabled) {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.company-header-search-button:disabled {
+  color: #9ca3af;
+  cursor: default;
+}
+
+.company-header-search-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: -3px;
+}
+
+.company-header-search-button svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.company-summary-kana {
+  flex: 2 0 190px;
+}
+
+.company-summary-position {
+  display: flex;
+  flex: 1 0 110px;
+  align-items: stretch;
+  min-width: 0;
+  height: 44px;
+  box-sizing: border-box;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+
+.company-summary-position:hover {
+  border-color: #94a3b8;
+}
+
+.company-summary-position:focus-within {
+  border-color: #2563eb;
+}
+
+.company-summary-position .editable-select {
+  height: 100%;
+}
+
+.company-header-summary
+.company-summary-position
+.editable-select-input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 8px 4px 8px 10px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  font-size: 17px;
+}
+
+.company-summary-position
+.editable-select-arrow {
+  flex: 0 0 22px;
+  width: 22px;
+}
+
+.company-summary-position
+.editable-select:focus-within {
+  box-shadow: none;
+}
+
+.company-summary-representative {
+  flex: 1 0 130px;
+}
+
+.company-summary-mobile {
+  flex: 1 0 155px;
+}
+
+/* 保存ボタン */
+
+.company-save-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 90px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid #2563eb;
+  border-radius: 6px;
+  background: #2563eb;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.company-save-button:hover:not(:disabled) {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+.company-save-button:active:not(:disabled) {
+  background: #1e40af;
+  border-color: #1e40af;
+}
+
+.company-save-button:disabled {
+  background: #9ca3af;
+  border-color: #9ca3af;
+  color: #ffffff;
+  cursor: default;
+}
+
+.company-save-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.company-save-button svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* 設定メニュー */
+
+.settings-menu-area {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.settings-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.settings-button:hover {
+  background: transparent;
+  color: var(--color-primary);
+}
+
+.settings-button svg {
+  display: block;
+}
+
+.settings-menu {
+  position: absolute;
+  top: 46px;
+  right: 0;
+  min-width: 170px;
+  padding: 6px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-menu);
+  z-index: 10;
+}
+
+.settings-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.settings-menu button svg {
+  display: block;
+  flex: 0 0 20px;
+}
+
+.settings-menu button:hover {
+  background: var(--color-bg);
+}
+
+/* Dashboardメニュー */
+
+.dashboard-header-menu-area {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.dashboard-header-menu-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dashboard-header-menu-button:hover {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.dashboard-header-menu {
+  position: absolute;
+  top: 40px;
+  left: 0;
+  z-index: 100;
+  width: 680px;
+  max-width: calc(100vw - 40px);
+  max-height: 70vh;
+  padding: 8px;
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-menu);
+}
+
+.dashboard-menu-heading {
+  padding: 10px 12px;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* CRM内・外部サイトの2列表示 */
+
+.dashboard-menu-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.dashboard-menu-column {
+  min-width: 0;
+  padding: 4px 8px;
+  box-sizing: border-box;
+}
+
+.dashboard-menu-column + .dashboard-menu-column {
+  border-left: 1px solid var(--color-border);
+}
+
+.dashboard-menu-section-heading {
+  padding: 10px 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.dashboard-header-menu .dashboard-menu-widget {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 54px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  color: var(--color-text);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dashboard-header-menu .dashboard-menu-widget:hover {
+  background: var(--color-bg);
+}
+
+.dashboard-menu-widget-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.dashboard-menu-widget-title {
+  overflow: hidden;
+  font-size: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-menu-widget-mode {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+/* トグルボタン */
+
+.dashboard-menu-switch {
+  position: relative;
+  display: block;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 22px;
+  background: #a8adb5;
+  border-radius: 11px;
+  transition: background 0.15s;
+}
+
+.dashboard-menu-switch.is-on {
+  background: #258650;
+}
+
+.dashboard-menu-switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.15s;
+}
+
+.dashboard-menu-switch.is-on
+.dashboard-menu-switch-thumb {
+  transform: translateX(16px);
+}
+
+.dashboard-menu-divider {
+  height: 1px;
+  margin: 8px 4px;
+  background: var(--color-border);
+}
+
+.dashboard-header-menu .dashboard-menu-add {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  color: var(--color-primary);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.dashboard-header-menu .dashboard-menu-add:hover {
+  background: var(--color-bg);
+}
+
+/* 詳細検索表示切替ボタン */
+
+.company-search-toggle-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+
+.company-search-toggle-button:hover:not(:disabled) {
+  background: var(--color-bg);
+  color: var(--color-primary);
+}
+
+.company-search-toggle-button.active {
+  color: var(--color-primary);
+}
+
+.company-search-toggle-button:disabled {
+  color: var(--color-primary);
+  cursor: default;
+}
+
+.company-search-toggle-button svg {
+  display: block;
+}
+
+/* スマートフォン表示 */
+
+@media (max-width: 767px) {
+  .dashboard-header-menu {
+    position: fixed;
+    top: 68px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+  }
+
+  .dashboard-menu-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-menu-column + .dashboard-menu-column {
+    border-left: none;
+    border-top: 1px solid var(--color-border);
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+}

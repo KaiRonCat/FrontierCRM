@@ -9,7 +9,7 @@ interface Delivery {
   end_date?: unknown;
   years?: number | string;
   amount?: number | string;
-  has_maintenance?: boolean;
+  has_maintenance?: boolean | null;
 }
 
 interface DeliveryCategory {
@@ -23,29 +23,53 @@ interface DeliveryCategory {
   show_has_maintenance?: boolean;
 }
 
+type DeliveryField =
+  | "delivery_date"
+  | "start_date"
+  | "end_date"
+  | "years"
+  | "amount"
+  | "has_maintenance";
+
 const props = defineProps<{
   deliveries: Delivery[];
   categories: DeliveryCategory[];
+  disabled?: boolean;
 }>();
 
-const getCategory = (categoryId?: string) => {
-  return props.categories.find((category) => category.id === categoryId);
-};
+const emit = defineEmits<{
+  (
+    e: "update-field",
+    id: string,
+    field: DeliveryField,
+    value: string | boolean | null
+  ): void;
+}>();
 
-const displayValue = (value: unknown): string => {
-  if (value === null || value === undefined || value === "") {
-    return "—";
+function getCategory(categoryId?: string) {
+  return props.categories.find(
+    (category) => category.id === categoryId
+  );
+}
+
+function isMaintenanceSoftware(
+  categoryId?: string
+): boolean {
+  return (
+    getCategory(categoryId)?.category_name ===
+    "整備ソフト"
+  );
+}
+
+function inputDate(value: unknown): string {
+  if (!value) return "";
+
+  if (
+    typeof value === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(value)
+  ) {
+    return value;
   }
-
-  if (typeof value === "boolean") {
-    return value ? "あり" : "なし";
-  }
-
-  return String(value);
-};
-
-const displayDate = (value: unknown): string => {
-  if (!value) return "—";
 
   let date: Date | null = null;
 
@@ -65,98 +89,261 @@ const displayDate = (value: unknown): string => {
     typeof value._seconds === "number"
   ) {
     date = new Date(value._seconds * 1000);
-  } else if (typeof value === "string" || typeof value === "number") {
+  } else if (
+    typeof value === "string" ||
+    typeof value === "number"
+  ) {
     date = new Date(value);
   }
 
   if (!date || Number.isNaN(date.getTime())) {
-    return displayValue(value);
+    return "";
   }
 
-  return date.toLocaleDateString("ja-JP");
-};
+  const parts = new Intl.DateTimeFormat(
+    "en-CA",
+    {
+      timeZone: "Asia/Tokyo",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }
+  ).formatToParts(date);
+
+  const year = parts.find(
+    (part) => part.type === "year"
+  )?.value;
+
+  const month = parts.find(
+    (part) => part.type === "month"
+  )?.value;
+
+  const day = parts.find(
+    (part) => part.type === "day"
+  )?.value;
+
+  return `${year}-${month}-${day}`;
+}
+
+function amountValue(
+  value: number | string | undefined
+): string {
+  if (value == null || value === "") {
+    return "";
+  }
+
+  return String(value).replace(/\.0+$/, "");
+}
+
+function updateField(
+  id: string,
+  field: DeliveryField,
+  event: Event
+): void {
+  const target =
+    event.target as HTMLInputElement;
+
+  emit(
+    "update-field",
+    id,
+    field,
+    target.value === ""
+      ? null
+      : target.value
+  );
+}
+
+function maintenanceValue(
+  value: boolean | null | undefined
+): string {
+  if (value === true) return "true";
+  if (value === false) return "false";
+
+  return "";
+}
+
+function updateMaintenance(
+  id: string,
+  event: Event
+): void {
+  const target =
+    event.target as HTMLSelectElement;
+
+  emit(
+    "update-field",
+    id,
+    "has_maintenance",
+    target.value === ""
+      ? null
+      : target.value === "true"
+  );
+}
 </script>
 
 <template>
   <section class="deliveries">
-    <div v-if="props.deliveries.length === 0" class="deliveries-empty">
+
+    <div
+      v-if="deliveries.length === 0"
+      class="deliveries-empty"
+    >
       納品物情報は登録されていません。
     </div>
 
     <div v-else class="deliveries-list">
+
       <article
-        v-for="delivery in props.deliveries"
+        v-for="delivery in deliveries"
         :key="delivery.id"
         class="delivery-card"
       >
+
         <div class="delivery-card-header">
           <h4>
-            {{ getCategory(delivery.category_id)?.category_name || "納品物" }}
+            {{
+              getCategory(delivery.category_id)
+                ?.category_name || "納品物"
+            }}
           </h4>
         </div>
 
-        <div class="delivery-fields">
-          <div
-            v-if="getCategory(delivery.category_id)?.show_delivery_date"
-            class="delivery-field"
-          >
-            <span class="delivery-label">納品日</span>
-            <span class="delivery-value">
-              {{ displayDate(delivery.delivery_date) }}
-            </span>
-          </div>
+        <div
+          class="delivery-layout"
+          :class="{
+            'delivery-layout-software':
+              isMaintenanceSoftware(
+                delivery.category_id
+              ) && !!$slots.software
+          }"
+        >
 
           <div
-            v-if="getCategory(delivery.category_id)?.show_start_date"
-            class="delivery-field"
+            v-if="
+              isMaintenanceSoftware(
+                delivery.category_id
+              ) && $slots.software
+            "
+            class="delivery-software"
           >
-            <span class="delivery-label">契約開始日</span>
-            <span class="delivery-value">
-              {{ displayDate(delivery.start_date) }}
-            </span>
+            <slot name="software" />
           </div>
 
-          <div
-            v-if="getCategory(delivery.category_id)?.show_end_date"
-            class="delivery-field"
-          >
-            <span class="delivery-label">契約終了日</span>
-            <span class="delivery-value">
-              {{ displayDate(delivery.end_date) }}
-            </span>
+          <div class="delivery-fields">
+
+            <label
+              v-if="getCategory(delivery.category_id)?.show_delivery_date"
+              class="delivery-field"
+            >
+              <span class="delivery-label">
+                納品日
+              </span>
+
+              <input
+                type="date"
+                class="delivery-value"
+                :value="inputDate(delivery.delivery_date)"
+                :disabled="disabled"
+                @input="updateField(delivery.id, 'delivery_date', $event)"
+              />
+            </label>
+
+            <label
+              v-if="getCategory(delivery.category_id)?.show_start_date"
+              class="delivery-field"
+            >
+              <span class="delivery-label">
+                契約開始日
+              </span>
+
+              <input
+                type="date"
+                class="delivery-value"
+                :value="inputDate(delivery.start_date)"
+                :disabled="disabled"
+                @input="updateField(delivery.id, 'start_date', $event)"
+              />
+            </label>
+
+            <label
+              v-if="getCategory(delivery.category_id)?.show_end_date"
+              class="delivery-field"
+            >
+              <span class="delivery-label">
+                契約終了日
+              </span>
+
+              <input
+                type="date"
+                class="delivery-value"
+                :value="inputDate(delivery.end_date)"
+                :disabled="disabled"
+                @input="updateField(delivery.id, 'end_date', $event)"
+              />
+            </label>
+
+            <label
+              v-if="getCategory(delivery.category_id)?.show_years"
+              class="delivery-field"
+            >
+              <span class="delivery-label">
+                年数
+              </span>
+
+              <input
+                type="number"
+                step="any"
+                class="delivery-value"
+                :value="delivery.years ?? ''"
+                :disabled="disabled"
+                @input="updateField(delivery.id, 'years', $event)"
+              />
+            </label>
+
+            <label
+              v-if="getCategory(delivery.category_id)?.show_amount"
+              class="delivery-field"
+            >
+              <span class="delivery-label">
+                金額
+              </span>
+
+              <input
+                type="number"
+                step="any"
+                class="delivery-value delivery-amount"
+                :value="amountValue(delivery.amount)"
+                :disabled="disabled"
+                @input="updateField(delivery.id, 'amount', $event)"
+              />
+            </label>
+
+            <label
+              v-if="getCategory(delivery.category_id)?.show_has_maintenance"
+              class="delivery-field"
+            >
+              <span class="delivery-label">
+                保守契約
+              </span>
+
+              <select
+                class="delivery-value"
+                :value="maintenanceValue(delivery.has_maintenance)"
+                :disabled="disabled"
+                @change="updateMaintenance(delivery.id, $event)"
+              >
+                <option value=""></option>
+                <option value="true">あり</option>
+                <option value="false">なし</option>
+              </select>
+            </label>
+
           </div>
 
-          <div
-            v-if="getCategory(delivery.category_id)?.show_years"
-            class="delivery-field"
-          >
-            <span class="delivery-label">年数</span>
-            <span class="delivery-value">
-              {{ displayValue(delivery.years) }}
-            </span>
-          </div>
-
-          <div
-            v-if="getCategory(delivery.category_id)?.show_amount"
-            class="delivery-field"
-          >
-            <span class="delivery-label">金額</span>
-            <span class="delivery-value">
-              {{ displayValue(delivery.amount) }}
-            </span>
-          </div>
-
-          <div
-            v-if="getCategory(delivery.category_id)?.show_has_maintenance"
-            class="delivery-field"
-          >
-            <span class="delivery-label">保守契約</span>
-            <span class="delivery-value">
-              {{ displayValue(delivery.has_maintenance) }}
-            </span>
-          </div>
         </div>
+
       </article>
+
     </div>
+
   </section>
 </template>

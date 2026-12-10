@@ -19,6 +19,7 @@ router.get("/", async (_req, res) => {
         type,
         purpose,
         sort_no,
+        visible,
         created_at,
         deleted_at
       FROM master.software
@@ -47,7 +48,18 @@ router.post("/", async (req, res) => {
       type,
       purpose,
       sort_no,
+      visible,
     } = req.body;
+
+    if (
+      visible !== undefined &&
+      typeof visible !== "boolean"
+    ) {
+      res.status(400).json({
+        error: "プルダウン表示設定が不正です。",
+      });
+      return;
+    }
 
     const result = await pool.query(
       `
@@ -59,11 +71,12 @@ router.post("/", async (req, res) => {
         type,
         purpose,
         sort_no,
+        visible,
         created_at,
         deleted_at
       )
       VALUES (
-        $1, $2, $3, $4, $5, $6, $7,
+        $1, $2, $3, $4, $5, $6, $7, $8,
         CURRENT_TIMESTAMP,
         NULL
       )
@@ -77,6 +90,7 @@ router.post("/", async (req, res) => {
         type,
         purpose,
         sort_no,
+        visible !== false,
       ]
     );
 
@@ -165,8 +179,54 @@ router.put("/:id", async (req, res) => {
       type,
       purpose,
       sort_no,
+      visible,
     } = req.body;
 
+    // プルダウン表示設定の検証
+    if (
+      visible !== undefined &&
+      typeof visible !== "boolean"
+    ) {
+      res.status(400).json({
+        error: "プルダウン表示設定が不正です。",
+      });
+      return;
+    }
+
+    // 一覧のチェックボックスからの変更
+    // visibleのみを更新する
+    if (
+      Object.keys(req.body).length === 1 &&
+      typeof visible === "boolean"
+    ) {
+      const result = await pool.query(
+        `
+        UPDATE master.software
+        SET visible = $1
+        WHERE id = $2
+          AND deleted_at IS NULL
+        `,
+        [
+          visible,
+          id,
+        ]
+      );
+
+      if (result.rowCount === 0) {
+        res.status(404).json({
+          error: "ソフトウェアが見つかりません。",
+        });
+        return;
+      }
+
+      res.json({
+        success: true,
+      });
+
+      return;
+    }
+
+    // 編集モーダルからの変更
     const result = await pool.query(
       `
       UPDATE master.software
@@ -177,8 +237,9 @@ router.put("/:id", async (req, res) => {
         name_short = $4,
         type = $5,
         purpose = $6,
-        sort_no = $7
-      WHERE id = $8
+        sort_no = $7,
+        visible = COALESCE($8::boolean, visible)
+      WHERE id = $9
         AND deleted_at IS NULL
       `,
       [
@@ -189,6 +250,9 @@ router.put("/:id", async (req, res) => {
         type,
         purpose,
         sort_no,
+        typeof visible === "boolean"
+          ? visible
+          : null,
         id,
       ]
     );

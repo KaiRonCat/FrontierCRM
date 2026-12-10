@@ -1,4 +1,3 @@
-
 import type { SelectedCompanySource } from "./select-company-source.js";
 import { convertDate } from "./convert-date.js";
 import { prefectures } from "../../../frontend-common/src/data/prefectures.js";
@@ -104,6 +103,27 @@ export async function convertCompanies(
     return normalizedName;
   }
 
+  // 営業DBの代表者情報
+  // 基本情報の採用元に関係なく営業DBから取得する。
+  // 役職と氏名の自動分離は行わない。
+  function getSalesRepresentativeFields(
+    salesRow: Record<string, unknown> | null
+  ): Record<string, unknown> {
+    if (!salesRow) {
+      return {
+        rep_position: null,
+        rep_name: "",
+        rep_mobile: null,
+      };
+    }
+
+    return {
+      rep_position: null,
+      rep_name: getRawText(salesRow, "Daihyou"),
+      rep_mobile: getText(salesRow, "Keitai") || null,
+    };
+  }
+
   // 営業DBのソフト・契約情報
   function getSalesSoftwareFields(
     salesRow: Record<string, unknown> | null,
@@ -183,6 +203,9 @@ export async function convertCompanies(
     const customerRow = item.customerRow as Record<string, unknown> | null;
     const salesRow = item.salesRow as Record<string, unknown> | null;
 
+    const salesRepresentativeFields =
+      getSalesRepresentativeFields(salesRow);
+
     const salesSoftwareFields = getSalesSoftwareFields(
       salesRow,
       item.mergedId
@@ -218,7 +241,6 @@ export async function convertCompanies(
         address2,
         tel: getText(customerRow, "Tel"),
         fax: getText(customerRow, "Fax"),
-        rep_name: getText(customerRow, "Daihyou"),
         customer_note: getText(customerRow, "Bikou"),
         url: getText(customerRow, "URL") || null,
         calendar_quantity: getNumber(customerRow, "calendar_suryo"),
@@ -226,6 +248,7 @@ export async function convertCompanies(
         delivery_date: getDate(customerRow["Kounyu_YMD"]),
         dealer: dealerName || null,
 
+        ...salesRepresentativeFields,
         ...salesFields,
         ...salesSoftwareFields,
       };
@@ -260,13 +283,13 @@ export async function convertCompanies(
       data: {
         party_id: item.mergedId,
         name: getText(salesRow, "Kokyaku_Name"),
-        rep_name: getText(salesRow, "Daihyou"),
         postal_code: getText(salesRow, "Yuubin"),
         address1,
         address2,
         tel: getText(salesRow, "Tel"),
         fax: getText(salesRow, "Fax"),
 
+        ...salesRepresentativeFields,
         ...salesFields,
         ...salesSoftwareFields,
       },

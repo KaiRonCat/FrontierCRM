@@ -1,4 +1,3 @@
-
 .software-page {
   display: flex;
   flex: 1 1 auto;
@@ -216,6 +215,36 @@
   cursor: grabbing;
 }
 
+/* プルダウン表示列 */
+.software-visible-column {
+  width: 140px;
+  min-width: 140px;
+  text-align: center !important;
+  white-space: nowrap;
+}
+
+/* プルダウン表示チェックボックス */
+.software-visible-checkbox {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  vertical-align: middle;
+  accent-color: var(--color-primary, #3977d5);
+  cursor: pointer;
+}
+
+.software-visible-checkbox:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.software-visible-checkbox:focus-visible {
+  outline: 2px solid var(--color-primary, #3977d5);
+  outline-offset: 3px;
+}
+
 .software-action-column {
   width: 60px;
   min-width: 60px;
@@ -240,6 +269,11 @@
 .software-edit-button:hover {
   background: #e8f1ff;
   color: var(--color-primary-hover, #2d65ba);
+}
+
+.software-edit-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .software-edit-button svg {
